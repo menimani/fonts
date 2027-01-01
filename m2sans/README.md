@@ -36,6 +36,7 @@ docker run --rm --network none -v "${PWD}:/work" m2sans scripts/check.py
 | `scripts/build.py`, `scripts/check.py` | the build and its checks |
 | `design/widths.json` | the widths of the letters |
 | `samples/` | pages to look at the font with |
+| `docs/` | the picture above, and the page it is taken from |
 
 ## Release
 

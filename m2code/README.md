@@ -36,6 +36,7 @@ docker run --rm --network none -v "${PWD}:/work" m2code scripts/check.py
 | `sources/` | the source fonts: JetBrains Mono NL 2.304 and BIZ UDGothic 1.051 |
 | `scripts/build.py`, `scripts/check.py` | the build and its checks |
 | `samples/` | pages to look at the font with |
+| `docs/` | the picture above, and the page it is taken from |
 
 ## Release
 
