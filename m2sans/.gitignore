@@ -1,0 +1,4 @@
+# Built fonts, and the zip of a release
+/build/
+/dist/
+__pycache__/

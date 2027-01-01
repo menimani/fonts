@@ -1,0 +1,83 @@
+# Builds and checks m2sans. A tag such as m2sans-v0.100 also makes a release.
+name: m2sans
+
+on:
+  push:
+    branches: [main]
+    tags: ["m2sans-v*"]
+    paths: ["m2sans/**", ".github/workflows/m2sans.yml"]
+  pull_request:
+    paths: ["m2sans/**", ".github/workflows/m2sans.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m2sans-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: m2sans
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The tag names the version of the font
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(sed -n 's/^FAMILY, VERSION = "m2sans", "\(.*\)"$/\1/p' scripts/build.py)
+          if [ "$GITHUB_REF_NAME" != "m2sans-v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but scripts/build.py has version $version"
+            exit 1
+          fi
+
+      - name: The source fonts are the original ones
+        run: cd sources && sha256sum --check --strict SHA256SUMS
+
+      - name: Prepare the tools
+        run: docker build -t m2sans .
+
+      - name: Build
+        run: docker run --rm --network none -v "$PWD:/work" m2sans scripts/build.py
+
+      - name: Check
+        run: docker run --rm --network none -v "$PWD:/work" m2sans scripts/check.py
+
+      - name: Pack
+        run: mkdir dist && zip -j dist/m2sans.zip build/m2sans-*.ttf OFL.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: m2sans
+          path: m2sans/dist/m2sans.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: m2sans
+          path: dist
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/m2sans.zip --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "m2sans ${GITHUB_REF_NAME#m2sans-v}" \
+            --notes "Regular, Bold, Italic and Bold Italic, with the licence (SIL OFL 1.1)."

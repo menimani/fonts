@@ -1,0 +1,83 @@
+# Builds and checks m2code. A tag such as m2code-v0.100 also makes a release.
+name: m2code
+
+on:
+  push:
+    branches: [main]
+    tags: ["m2code-v*"]
+    paths: ["m2code/**", ".github/workflows/m2code.yml"]
+  pull_request:
+    paths: ["m2code/**", ".github/workflows/m2code.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m2code-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: m2code
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The tag names the version of the font
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(sed -n 's/^FAMILY, VERSION = "m2code", "\(.*\)"$/\1/p' scripts/build.py)
+          if [ "$GITHUB_REF_NAME" != "m2code-v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but scripts/build.py has version $version"
+            exit 1
+          fi
+
+      - name: The source fonts are the original ones
+        run: cd sources && sha256sum --check --strict SHA256SUMS
+
+      - name: Prepare the tools
+        run: docker build -t m2code .
+
+      - name: Build
+        run: docker run --rm --network none -v "$PWD:/work" m2code scripts/build.py
+
+      - name: Check
+        run: docker run --rm --network none -v "$PWD:/work" m2code scripts/check.py
+
+      - name: Pack
+        run: mkdir dist && zip -j dist/m2code.zip build/m2code-*.ttf OFL.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: m2code
+          path: m2code/dist/m2code.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: m2code
+          path: dist
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/m2code.zip --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "m2code ${GITHUB_REF_NAME#m2code-v}" \
+            --notes "Regular, Bold, Italic and Bold Italic, with the licence (SIL OFL 1.1)."
