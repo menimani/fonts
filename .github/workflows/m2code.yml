@@ -54,10 +54,19 @@ jobs:
       - name: Pack
         run: mkdir dist && zip -j dist/m2code.zip build/m2code-*.ttf OFL.txt
 
+      - name: Cut it for websites
+        run: |
+          version=$(sed -n 's/^FAMILY, VERSION = "m2code", "\(.*\)"$/\1/p' scripts/build.py)
+          mkdir -p ../web/cache
+          cp dist/m2code.zip "../web/cache/m2code-$version.zip"
+          docker build -t m2web ../web
+          docker run --rm --network none -v "$PWD/../web:/work" m2web scripts/cut.py m2code "$version"
+          cp ../web/dist/m2code-web.zip dist/
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: m2code
-          path: m2code/dist/m2code.zip
+          path: m2code/dist/*.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -78,6 +87,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/m2code.zip --repo "$GITHUB_REPOSITORY" --verify-tag \
+          gh release create "$GITHUB_REF_NAME" dist/m2code.zip dist/m2code-web.zip --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "m2code ${GITHUB_REF_NAME#m2code-v}" \
-            --notes "Regular, Bold, Italic and Bold Italic, with the licence (SIL OFL 1.1)."
+            --notes "Regular, Bold, Italic and Bold Italic, with the licence (SIL OFL 1.1). m2code-web.zip holds the files for websites."

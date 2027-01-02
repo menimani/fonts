@@ -54,10 +54,19 @@ jobs:
       - name: Pack
         run: mkdir dist && zip -j dist/m2sans.zip build/m2sans-*.ttf OFL.txt
 
+      - name: Cut it for websites
+        run: |
+          version=$(sed -n 's/^FAMILY, VERSION = "m2sans", "\(.*\)"$/\1/p' scripts/build.py)
+          mkdir -p ../web/cache
+          cp dist/m2sans.zip "../web/cache/m2sans-$version.zip"
+          docker build -t m2web ../web
+          docker run --rm --network none -v "$PWD/../web:/work" m2web scripts/cut.py m2sans "$version"
+          cp ../web/dist/m2sans-web.zip dist/
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: m2sans
-          path: m2sans/dist/m2sans.zip
+          path: m2sans/dist/*.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -78,6 +87,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/m2sans.zip --repo "$GITHUB_REPOSITORY" --verify-tag \
+          gh release create "$GITHUB_REF_NAME" dist/m2sans.zip dist/m2sans-web.zip --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "m2sans ${GITHUB_REF_NAME#m2sans-v}" \
-            --notes "Regular, Bold, Italic and Bold Italic, with the licence (SIL OFL 1.1)."
+            --notes "Regular, Bold, Italic and Bold Italic, with the licence (SIL OFL 1.1). m2sans-web.zip holds the files for websites."
