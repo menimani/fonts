@@ -12,8 +12,6 @@ import zipfile
 
 WEB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC = os.path.join(WEB, "public")
-# Sites that still name an earlier CSS get the current one. v0.css goes when no site names it any more.
-EARLIER = ["v0.css"]
 RELEASE = "https://github.com/menimani/fonts/releases/download"
 
 
@@ -52,8 +50,6 @@ def main():
         with release(font, "web") as archive:
             archive.extractall(PUBLIC)
             print(f"{font}: {len(archive.namelist())} files")
-        for name in EARLIER:
-            shutil.copyfile(os.path.join(PUBLIC, font, sheet(font)), os.path.join(PUBLIC, font, name))
 
 
 if __name__ == "__main__":

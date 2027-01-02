@@ -122,7 +122,7 @@ def main():
                 f"unicode-range:{unicode_range(chars)}}}")
     # The same slice of the four styles stands together, which compresses well.
     css = "\n".join(face for name in faces for face in faces[name])
-    # v0.css is for every version 0.x, v1.css for 1.x, and so on.
+    # v1.css is for every version 1.x, v2.css for 2.x, and so on.
     content[f"{font}/v{version.split('.')[0]}.css"] = (
         f"/* {font} {version}, SIL Open Font License 1.1: https://fonts.menimani.jp/{font}/OFL.txt */\n{css}\n").encode("ascii")
     content[f"{font}/OFL.txt"] = licence

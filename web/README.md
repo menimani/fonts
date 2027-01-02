@@ -36,4 +36,4 @@ The result is `public/`. `check.py` compares every character with the release: s
 
 ## New version of a font
 
-After its release, write the version and the SHA-256 of both zips, which the release page shows, into `fonts.json`, and the version into `site/index.html`. `v1.css` is for every version 1.x and stays for good. `v0.css` is the same file under its earlier name, until no site names it any more (`EARLIER` in `scripts/build.py`).
+After its release, write the version and the SHA-256 of both zips, which the release page shows, into `fonts.json`, and the version into `site/index.html`. `v1.css` is for every version 1.x and stays for good.
