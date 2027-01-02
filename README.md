@@ -14,4 +14,4 @@ Built fonts are not in the repository. They are attached to the [releases](https
 
 A new font gets a folder next to these and a workflow of its own in `.github/workflows/`.
 
-[`web/`](web/) cuts the released fonts for fonts.menimani.jp, which hands them to websites. For now only the sites of menimani.jp may use them.
+[`web/`](web/) cuts the released fonts for fonts.menimani.jp, which hands them to websites.

@@ -7,7 +7,7 @@ The fonts for websites. `m2sans` and `m2code` are cut into small files, and a br
 <style>body { font-family: m2sans, sans-serif; }</style>
 ```
 
-For now only menimani.jp, the sites below it and pages on `localhost` may use them. The list is `SITES` in `worker.mjs`.
+Every site may use them.
 
 ## Build
 
@@ -20,7 +20,6 @@ docker build -t m2web .
 docker run --rm -v "${PWD}:/work" m2web scripts/build.py
 docker run --rm -v "${PWD}:/work" m2web scripts/check.py
 docker run --rm --network none -v "${PWD}:/work" m2web scripts/cut.py m2sans 1.0
-node scripts/check-worker.mjs
 node scripts/serve.mjs
 ```
 
@@ -31,7 +30,6 @@ The result is `public/`. `check.py` compares every character with the release: s
 | `fonts.json` | the releases to hand out, with the SHA-256 of their zips |
 | `scripts/groups.txt` | which characters go into a file together |
 | `site/` | the page, its styles (`lib/mil.css` is [Mil](https://design.menimani.jp/mil/)) and the headers |
-| `worker.mjs` | who may use the font files |
 | `wrangler.jsonc` | the settings for Cloudflare |
 
 ## New version of a font

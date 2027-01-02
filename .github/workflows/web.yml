@@ -44,6 +44,3 @@ jobs:
             docker run --rm --network none -v "$PWD:/work" m2web scripts/cut.py "$font" "$version" < /dev/null
             cmp "dist/$font-web.zip" "cache/$font-$version-web.zip"
           done
-
-      - name: Check who may use them
-        run: node scripts/check-worker.mjs

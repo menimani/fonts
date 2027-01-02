@@ -1,5 +1,10 @@
+# Every site may use the fonts.
+/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
 # The list of the files of a font. A browser asks each time whether it is still the same, because a new version removes the old files.
 /*.css
   Cache-Control: no-cache
-/*
-  X-Content-Type-Options: nosniff
+# The name of a file changes with its content.
+/files/*
+  Cache-Control: public, max-age=31536000, immutable
