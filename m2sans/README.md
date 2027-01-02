@@ -1,6 +1,6 @@
 # m2sans
 
-A proportional Japanese font for everyday text and screens: Regular, Bold, Italic and Bold Italic.
+A Japanese font for everyday text and screens, with proportional letters: Regular, Bold, Italic and Bold Italic.
 
 ![m2sans](docs/sample.png)
 
@@ -10,15 +10,17 @@ Take `m2sans.zip` from the [releases](https://github.com/menimani/fonts/releases
 
 ## Design
 
-- Letters, figures and signs are from JetFlex Sans, the proportional JetBrains Mono. Japanese is BIZ UDPGothic, unchanged except for ー.
-- Each letter takes the width of the same letter in Noto Sans JP, if its shape allows that. `design/widths.json` holds those widths, written by `scripts/measure-widths.py`; no shape comes from Noto.
-- The strokes are as thick as those of the kanji. They come from going between the Regular and Bold of JetFlex Sans, so the joints stay clean; slanted strokes, uneven in the source, are made equal. The corners are slightly rounded.
+- The font starts as [m2code](https://github.com/menimani/fonts/tree/main/m2code), JetBrains Mono NL over BIZ UDGothic. Figures, full-width characters and Japanese are the same in both, so every kana is as wide as a kanji.
+- The half-width letters are drawn anew for text, without what only fills a cell. The i is a bare stroke with its dot, the l has a short bar at its top left and a short foot at its bottom right, and the arms of the k meet its stem.
+- The strokes are about as thick as those of the kanji. They come from going between the Regular and Bold of JetBrains Mono, so the joints stay clean. The corners are slightly rounded.
+- Letters with marks, such as `ō`, `ł` and `ğ`, are the same letters with the marks of JetBrains Mono.
+- Pairs are spaced so that a word reads as one and letters do not run together, as in "cl" and "ri". No letter changes its shape beside another.
+- Signs between words lose the room of a cell. `°`, `‐` and `—` are made from BIZ UDGothic.
+- Where brackets and stops meet, as in 。」「, an app may set them in half their width. The font has the feature `halt` for that, which browsers such as Edge use on their own.
 - The zero is an oval, unlike the boxy O, with a slash from side to side. All figures are equally wide.
-- The i ends like the l. In JetFlex Sans it has a foot at the left, which nearly touches the letter before, as in "li".
 - The long vowel mark ー begins with a short stroke from above, so that it differs from the kanji 一.
-- The full-width letters and figures are drawn like the half-width ones, as tall and as thick as in BIZ UDGothic.
-- In the italics only the letters from JetFlex Sans lean.
-- Kanji that BIZ UDPGothic lacks are left to the next font of the system.
+- In the italics only what comes from JetBrains Mono leans. A slanted word keeps some room beside Japanese.
+- Kanji that BIZ UDGothic lacks are left to the next font of the system.
 
 ## Build
 
@@ -34,16 +36,17 @@ docker run --rm --network none -v "${PWD}:/work" m2sans scripts/check.py
 
 | | |
 |---|---|
-| `sources/` | the source fonts: JetFlex Sans 0.5, BIZ UDPGothic 1.051 and, for the size of the full-width letters, BIZ UDGothic 1.051 |
+| `sources/` | the source fonts: JetBrains Mono NL 2.304 and BIZ UDGothic 1.051 |
 | `scripts/build.py`, `scripts/check.py` | the build and its checks |
-| `design/widths.json` | the widths of the letters |
+| `scripts/cells.py`, `scripts/check_cells.py` | the font that it starts from, as in m2code, and the checks of that |
+| `scripts/letters.py`, `scripts/marks.py` | the letters for text, and those with marks |
 | `samples/` | pages to look at the font with |
 | `docs/` | the picture above, and the page it is taken from |
 
 ## Release
 
 1. Raise `VERSION` in `scripts/build.py` and merge that.
-2. Push a tag with the same number, such as `m2sans-v0.100`. The workflow builds and checks the font and attaches `m2sans.zip` to a release.
+2. Push a tag with the same number, such as `m2sans-v1.0`. The workflow builds and checks the font and attaches `m2sans.zip` to a release.
 
 ## Licence
 

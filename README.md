@@ -5,7 +5,7 @@ Fonts made by menimani. Each folder is complete: its own sources, build, checks,
 | Font | |
 |---|---|
 | [m2code](https://github.com/menimani/fonts/releases?q=m2code) | a monospaced Japanese font for code |
-| [m2sans](https://github.com/menimani/fonts/releases?q=m2sans) | a proportional Japanese font for everyday text and screens |
+| [m2sans](https://github.com/menimani/fonts/releases?q=m2sans) | a Japanese font for everyday text and screens, with proportional letters |
 
 ![m2code](m2code/docs/sample.png)
 ![m2sans](m2sans/docs/sample.png)

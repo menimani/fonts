@@ -1,5 +1,4 @@
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
-Modifications copyright 2026 JD (JetFlex Sans, https://github.com/iijard/jetflex-sans)
 Copyright 2022 The BIZ UDGothic Project Authors (https://github.com/googlefonts/morisawa-biz-ud-gothic)
 Copyright 2027 menimani (https://github.com/menimani/fonts), with Reserved Font Names 'm2sans', 'm2code', and 'm2'.
 
