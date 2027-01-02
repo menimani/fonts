@@ -1,4 +1,12 @@
 {
-  "m2code": { "version": "0.100", "sha256": "cfa8bd40e10729872711e868a124f4573c23fd128191e25bee75ba47cb2613d7" },
-  "m2sans": { "version": "0.100", "sha256": "4a574356801b687187476376c4c7dfc4ded52bb7f9a10fb63d1305e5b2e86281" }
+  "m2code": {
+    "version": "0.101",
+    "ttf": "4ec46a32cb483ef60dc73cde20be05d06f58ea30730dd2c2c15552a480ae03f3",
+    "web": "aff29ac4e3b290a1410dbc8a93174ecf9dc263eb2241a81ff547db2e4c125e98"
+  },
+  "m2sans": {
+    "version": "0.101",
+    "ttf": "1d7fe330e22c2e5cfa1e64a160056ff1a616f9036a07bc55cf9c368619f9964d",
+    "web": "91939cc570dcc7f9f327b07953856d30ab8b9500947cd983a25cd37a31f9a898"
+  }
 }

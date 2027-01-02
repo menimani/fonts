@@ -1,6 +1,5 @@
 """Checks public/ against the releases it was cut from. Exit code 1 if anything differs."""
 import io
-import json
 import os
 import re
 import sys
@@ -12,12 +11,19 @@ from fontTools.ttLib import TTFont
 from importlib.util import module_from_spec, spec_from_file_location
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-spec = spec_from_file_location("build", os.path.join(HERE, "build.py"))
-build = module_from_spec(spec)
-spec.loader.exec_module(build)
+
+
+def load(name):
+    spec = spec_from_file_location(name, os.path.join(HERE, f"{name}.py"))
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build, cut = load("build"), load("cut")
 
 FACE = re.compile(r"@font-face\{font-family:(\w+);font-style:(\w+);font-weight:(\d+);font-display:swap;"
-                  r"src:url\((/files/[^)]+\.woff2)\) format\(\"woff2\"\);unicode-range:([^}]+)\}")
+                  r"src:url\(\.\.(/files/[^)]+\.woff2)\) format\(\"woff2\"\);unicode-range:([^}]+)\}")
 
 
 def drawn(font, name):
@@ -96,17 +102,16 @@ def check(job):
 
 
 def main():
-    with open(os.path.join(build.WEB, "fonts.json"), encoding="utf-8") as file:
-        fonts = json.load(file)
     jobs, used = [], Counter()
-    for font, entry in fonts.items():
-        with open(os.path.join(build.PUBLIC, font, "v0.css"), encoding="ascii") as file:
+    for font, entry in build.fonts().items():
+        sheet = f"v{entry['version'].split('.')[0]}.css"
+        with open(os.path.join(build.PUBLIC, font, sheet), encoding="ascii") as file:
             css = file.read()
         faces = FACE.findall(css)
         if len(faces) != css.count("@font-face"):
-            raise SystemExit(f"{font}: v0.css has a rule that this check cannot read")
-        with build.release(font, entry["version"], entry["sha256"]) as archive:
-            for style, weight, slant in build.STYLES:
+            raise SystemExit(f"{font}: {sheet} has a rule that this check cannot read")
+        with build.release(font, "ttf") as archive:
+            for style, weight, slant in cut.STYLES:
                 mine = [(path, ranges) for family, s, w, path, ranges in faces if (family, s, w) == (font, slant, str(weight))]
                 used.update(path for path, _ in mine)
                 jobs.append((font, style, archive.read(f"{font}-{style}.ttf"), mine))

@@ -11,21 +11,24 @@ For now only menimani.jp, the sites below it and pages on `localhost` may use th
 
 ## Build
 
-It starts from the released zips that `fonts.json` names, taken from `cache/` or from GitHub. Run this in the folder `web`; it needs Docker, and Node for the last two lines.
+`build.py` joins the page and the cut fonts, `m2sans-web.zip` and `m2code-web.zip` of the releases that `fonts.json` names. It needs only Python. Cutting takes longer, so it is done once for each release, by the workflow of the font.
+
+Everything can be run on a computer with Docker and Node, in the folder `web`:
 
 ```
 docker build -t m2web .
 docker run --rm -v "${PWD}:/work" m2web scripts/build.py
-docker run --rm --network none -v "${PWD}:/work" m2web scripts/check.py
+docker run --rm -v "${PWD}:/work" m2web scripts/check.py
+docker run --rm --network none -v "${PWD}:/work" m2web scripts/cut.py m2sans 0.100
 node scripts/check-worker.mjs
 node scripts/serve.mjs
 ```
 
-The result is `public/`. `check.py` compares every character with the release: shape, hints and widths. `serve.mjs` shows the site at http://localhost:8788/.
+The result is `public/`. `check.py` compares every character with the release: shape, hints and widths. `cut.py` writes the zip of a release again to `dist/`, always the same one. `serve.mjs` shows the site at http://localhost:8788/.
 
 | | |
 |---|---|
-| `fonts.json` | the releases to hand out |
+| `fonts.json` | the releases to hand out, with the SHA-256 of their zips |
 | `scripts/groups.txt` | which characters go into a file together |
 | `site/` | the page, its styles (`lib/mil.css` is [Mil](https://design.menimani.jp/mil/)) and the headers |
 | `worker.mjs` | who may use the font files |
@@ -33,4 +36,4 @@ The result is `public/`. `check.py` compares every character with the release: s
 
 ## New version of a font
 
-After its release, write the version and the SHA-256 of the zip into `fonts.json`, and the version into `site/index.html`. `v0.css` is for every version 0.x; version 1.0, the first for every site, gets a `v1.css`.
+After its release, write the version and the SHA-256 of both zips, which the release page shows, into `fonts.json`, and the version into `site/index.html`. `v0.css` is for every version 0.x; version 1.0, the first for every site, gets a `v1.css`.

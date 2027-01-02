@@ -1,74 +1,335 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>menimani fonts</title>
-<meta name="description" content="日本語フォント m2sans と m2code の見本と使い方">
+<title>fonts</title>
+<meta name="description" content="Samples of the Japanese fonts m2code and m2sans, and how to use them">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="lib/mil.css">
 <link rel="stylesheet" href="m2sans/v0.css">
 <link rel="stylesheet" href="m2code/v0.css">
 <style>
-/* This page shows the fonts, so its text is in m2sans. Everything else is Mil, https://design.menimani.jp/mil/ */
-.mil:lang(ja) { font-family: m2sans, sans-serif; }
-main { max-width: var(--mil-page-width); margin: 0 auto; padding: var(--mil-space-5); }
-.code { font-family: m2code, monospace; }
-.large { font-size: clamp(1.625rem, 5vw, 2.875rem); line-height: 1.45; }
-.sample { font-size: clamp(.875rem, 2.2vw, 1.125rem); line-height: 1.35; overflow-x: auto; }
-.use { padding: 12px 14px; border-radius: var(--mil-radius-field); background: var(--mil-page-base-background); font-size: .875rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-@media (max-width: 40rem) { main { padding: var(--mil-space-4); } }
-.part { padding-top: var(--mil-space-4); border-top: 1px solid var(--mil-card-base-line); }
-h3 { font-size: var(--mil-text-body); }
+/* Text is in m2sans and code in m2code. The rest is Mil, https://design.menimani.jp/mil/ */
+body.mil { font-family: m2sans, sans-serif; }
+pre, code, .m2code .sheet { font-family: m2code, monospace; }
+/* The list of the page, as on the pages of Mil: at the right, or folded above the text where there is no room */
+html { overflow-y: scroll; scroll-behavior: smooth; scroll-padding-top: calc(max(52px, 3.25rem) + 20px); }
+main { min-width: 0; }
+.mil .mil-page { grid-template-columns: minmax(0, 1fr) 12.5rem; }
+.side { position: sticky; top: calc(max(52px, 3.25rem) + var(--mil-space-5)); align-self: start; max-height: calc(100vh - max(52px, 3.25rem) - 2 * var(--mil-space-5)); padding: var(--mil-space-2); overflow-y: auto; }
+:is(.side, .contents) h2 { margin: 13px 0 0; font-size: var(--mil-text-row); font-weight: 700; }
+.contents nav > :first-child { margin-top: 0; }
+.side > :first-child { margin-top: 5px; }
+.mil :is(.side, .contents) a { display: block; padding: 3px 10px 3px 22px; color: var(--mil-table-row-text); font-size: var(--mil-text-row); text-decoration: none; }
+.mil :is(.side, .contents) h2 a { padding-left: 10px; }
+.mil :is(.side, .contents) a:hover { background: var(--mil-table-row-background-hover); }
+.mil .side a[aria-current] { background: var(--mil-table-selected-background); box-shadow: inset 3px 0 var(--mil-table-selected-bar); }
+.mil .side a:focus-visible { outline-offset: calc(-1 * var(--mil-focus-width)); }
+.mil .side a:focus-visible:not([aria-current]) { box-shadow: var(--focus-in); }
+.mil .side a[aria-current]:focus-visible { box-shadow: inset 5px 0 var(--mil-table-selected-bar); }
+.contents { display: none; margin-bottom: var(--mil-space-4); padding: 0 var(--mil-space-5); }
+.contents summary { padding: 9px 0; color: var(--mil-link-base-text); cursor: pointer; }
+.contents nav { margin: 0 -10px; padding-bottom: var(--mil-space-3); }
+.mil .contents a { display: flex; align-items: center; min-height: var(--mil-touch); padding-block: 0; }
+@media (max-width: 53.75rem) { .mil .mil-page { grid-template-columns: minmax(0, 1fr); } .side { display: none; } .contents { display: block; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+h1 + p { margin-top: var(--mil-space-2); }
+/* Two columns where both fit, one below the other elsewhere */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--least), 100%), 1fr)); gap: 0 var(--mil-space-3); }
+/* Boxes side by side are equally tall. */
+.two > section { grid-template-rows: auto 1fr; }
+/* A sample stands in a box on the color of the page, as on the pages of Mil. */
+.demo, .use, .sheet { border-radius: var(--mil-radius-card); background: var(--mil-page-base-background); }
+.demo { padding: var(--mil-space-4); }
+.form { max-width: 26.25rem; }
+.use, .sheet { padding: 12px 14px; line-height: 1.6; }
+@media (max-width: 32.5rem) { .demo { padding: 10px; } }
+/* Large letters follow the width of their box, so that a line stays a line. */
+.fit { container-type: inline-size; }
+.mil .mil-card .fit > * { max-width: none; line-height: 1.43; }
+.headline { font-size: min(var(--mil-text-page), 9cqi); font-weight: 700; }
+
+.cells { width: calc(10em + 1px); font-size: min(var(--mil-text-page), 9.9cqi); background: repeating-linear-gradient(90deg, var(--mil-control) 0 1px, transparent 1px 1em); }
+.signs { font-size: min(var(--mil-text-page), 9.3cqi); }
+pre { font-size: var(--mil-text-body); white-space: pre; overflow: auto hidden; }
+.code { line-height: 1.6; }
+/* A layer of its own is smoothed in gray. Windows smooths other text in red and blue, which colors thin upright lines. */
+.screen { line-height: 1.375; will-change: transform; }
+/* Every character has a cell of its own, so that they stand in columns. */
+.sheet { container-type: inline-size; display: grid; gap: var(--mil-space-3); margin-top: 6px; }
+.sheet > div { display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); font-size: 1.5rem; line-height: 1.5; text-align: center; }
+.sheet i { font-style: normal; }
+.glyphs:has(.to-bold:checked) .sheet { font-weight: 700; }
+.glyphs:has(.to-italic:checked) .sheet i { font-style: italic; }
+@container (max-width: 40rem) { .sheet > div { grid-template-columns: repeat(13, minmax(0, 1fr)); font-size: min(1.25rem, 8.5cqi); } .sheet > .kana { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+/* The colors of code on the pages of Mil */
+.code-tag { color: #6B4E8E; }
+.code-name { color: #7A4B26; }
+.code-value { color: #17696A; }
+/* A phone hides the scroll bar until the code is touched, so the page draws one that always shows. */
+.barred { scrollbar-width: none; }
+.barred::-webkit-scrollbar { display: none; }
+.scrollbar { height: 22px; padding-block: 8px; touch-action: none; }
+.scrollbar > div { height: 6px; border-radius: 3px; background: var(--mil-card-base-line); }
+.scrollbar > div > div { height: 100%; border-radius: 3px; background: var(--mil-text-label-text); }
 </style>
 </head>
 <body class="mil">
 <div class="mil-screen">
-<header class="mil-bar"><strong translate="no">menimani fonts</strong></header>
-<main class="mil-stack" style="gap: var(--mil-space-5)">
+<header class="mil-bar"><strong translate="no">fonts</strong></header>
+<div class="mil-page">
+<main>
+<details class="contents mil-card"><summary>On this page</summary><nav aria-label="On this page">
+<h2 translate="no"><a href="#m2code">m2code</a></h2><ul><li><a href="#m2code-code">Code</a></li><li><a href="#m2code-half-width-and-full-width">Half-width and full-width</a></li><li><a href="#m2code-similar-characters">Similar characters</a></li><li><a href="#m2code-lines-and-a-table">Lines and a table</a></li><li><a href="#m2code-terminal">Terminal</a></li><li><a href="#m2code-characters">Characters</a></li><li><a href="#m2code-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2code-use-it-on-a-website">Use it on a website</a></li></ul>
+<h2 translate="no"><a href="#m2sans">m2sans</a></h2><ul><li><a href="#m2sans-text">Text</a></li><li><a href="#m2sans-list">List</a></li><li><a href="#m2sans-form">Form</a></li><li><a href="#m2sans-characters">Characters</a></li><li><a href="#m2sans-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2sans-use-it-on-a-website">Use it on a website</a></li></ul>
+<h2><a href="#download">Download</a></h2>
+<h2><a href="#license">License</a></h2>
+</nav></details>
+<div class="mil-card mil-reading">
+<h1>Japanese fonts for code and text</h1>
+<p>m2code and m2sans are free to use on computers and websites.</p>
 
-<div class="mil-card"><p>日本語フォント m2sans と m2code の見本と使い方です。Web用の配信は、今は menimani.jp のサイトだけで使えます。ほかのサイトやパソコンでは、ダウンロードして使ってください。</p></div>
-
-<section>
-<h2 class="mil-title" translate="no">m2sans</h2>
-<div class="mil-card mil-stack" style="gap: var(--mil-space-4)">
-<p>文章とアプリの画面のためのフォントです。</p>
-<p class="large"><b>日本語と English が、<br>ひとつの文章になじむ。</b></p>
-<p>海辺のホテルは駅から7分です。チェックインは 15:00 から、朝食は 7:30 から、Wi-Fi は全室で使えます。Regular、<b>Bold</b>、<i>Italic</i>、<b><i>Bold Italic</i></b> があります。</p>
-<div class="part mil-stack">
-<h3>サイトで使う</h3>
-<pre class="use code" translate="no">&lt;link rel="stylesheet" href="https://fonts.menimani.jp/m2sans/v0.css"&gt;
-
-body { font-family: m2sans, sans-serif; }</pre>
-<p><a href="https://github.com/menimani/fonts/releases/download/m2sans-v0.100/m2sans.zip">m2sans 0.100 をダウンロード</a></p>
+<section class="font m2code" id="m2code">
+<h2 translate="no">m2code</h2>
+<p>A monospaced Japanese font for code: Regular, Bold, Italic and Bold Italic.</p>
+<section id="m2code-code">
+<h3>Code</h3>
+<div class="demo"><pre tabindex="0" class="code" lang="ja" translate="no"><i>// Find plans by date and cost</i>
+<b class="code-tag">export function</b> <span class="code-name">findPlans</span>(plans: Plan[], from: string, limit = <span class="code-value">10000</span>) {
+  <b class="code-tag">const</b> found = plans.<span class="code-name">filter</span>((p) =&gt; p.date &gt;= from &amp;&amp; p.cost &lt;= limit);
+  <b class="code-tag">if</b> (found.length === <span class="code-value">0</span>) {
+    <b class="code-tag">return</b> { text: <span class="code-value">"条件に合う予定はありません"</span>, total: <span class="code-value">0</span> };
+  }
+  <b class="code-tag">const</b> total = found.<span class="code-name">reduce</span>((sum, p) =&gt; sum + p.cost, <span class="code-value">0</span>);
+  <b class="code-tag">return</b> { text: <span class="code-value">`${found.length} 件の予定`</span>, total };
+}</pre></div>
+</section>
+<div class="two" style="--least: 20rem">
+<section id="m2code-half-width-and-full-width">
+<h3>Half-width and full-width</h3>
+<div class="demo"><div class="fit"><pre tabindex="0" class="cells" lang="ja" translate="no">全角と半角で幅が揃う
+const a = [1, 2, 3];</pre></div></div>
+</section>
+<section id="m2code-similar-characters">
+<h3>Similar characters</h3>
+<div class="demo"><div class="fit"><pre tabindex="0" class="signs" translate="no">0O 1lI| ij 5S 8B ;:.
+{} [] () &lt;&gt; "' ` ~-_</pre></div></div>
+</section>
 </div>
+<div class="two" style="--least: 25.5rem">
+<section id="m2code-lines-and-a-table">
+<h3>Lines and a table</h3>
+<div class="demo"><pre tabindex="0" class="screen" lang="ja" translate="no">┌────────────┬────────────────────┬────────┐
+│ Date       │ Name               │   Cost │
+├────────────┼────────────────────┼────────┤
+│ 2027-09-11 │ 海辺のホテル       │ 12,400 │
+│ 2027-09-13 │ 夜のコンサート     │  9,800 │
+│ 2027-09-18 │ 電車の切符（往復） │  4,580 │
+└────────────┴────────────────────┴────────┘</pre></div>
+</section>
+<section id="m2code-terminal">
+<h3>Terminal</h3>
+<div class="demo"><pre tabindex="0" class="screen" lang="ja" translate="no">fonts/m2code
+├── scripts/      build and check
+│   ├── build.py
+│   └── check.py
+├── sources/      6 source fonts
+└── README.md
+████████████████████████████▓▓▓▒▒▒░░░░░ 72%</pre></div>
+</section>
+</div>
+<section id="m2code-characters">
+<h3>Characters</h3>
+<details class="mil-fold">
+<summary>Letters, figures, signs, kana and some kanji</summary>
+<div class="glyphs">
+<div class="mil-checks">
+<label class="mil-switch"><input type="checkbox" role="switch" class="to-bold" autocomplete="off">Bold</label>
+<label class="mil-switch"><input type="checkbox" role="switch" class="to-italic" autocomplete="off">Italic</label>
+</div>
+<div class="sheet" lang="ja" translate="no">
+<div><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i><i>F</i><i>G</i><i>H</i><i>I</i><i>J</i><i>K</i><i>L</i><i>M</i><i>N</i><i>O</i><i>P</i><i>Q</i><i>R</i><i>S</i><i>T</i><i>U</i><i>V</i><i>W</i><i>X</i><i>Y</i><i>Z</i></div>
+<div><i>a</i><i>b</i><i>c</i><i>d</i><i>e</i><i>f</i><i>g</i><i>h</i><i>i</i><i>j</i><i>k</i><i>l</i><i>m</i><i>n</i><i>o</i><i>p</i><i>q</i><i>r</i><i>s</i><i>t</i><i>u</i><i>v</i><i>w</i><i>x</i><i>y</i><i>z</i></div>
+<div><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>
+<div><i>!</i><i>"</i><i>#</i><i>$</i><i>%</i><i>&amp;</i><i>'</i><i>(</i><i>)</i><i>*</i><i>+</i><i>,</i><i>-</i><i>.</i><i>/</i><i>:</i><i>;</i><i>&lt;</i><i>=</i><i>&gt;</i><i>?</i><i>@</i><i>[</i><i>\</i><i>]</i><i>^</i><i>_</i><i>`</i><i>{</i><i>|</i><i>}</i><i>~</i></div>
+<div class="kana"><i>あ</i><i>い</i><i>う</i><i>え</i><i>お</i><i>か</i><i>き</i><i>く</i><i>け</i><i>こ</i><i>さ</i><i>し</i><i>す</i><i>せ</i><i>そ</i><i>た</i><i>ち</i><i>つ</i><i>て</i><i>と</i><i>な</i><i>に</i><i>ぬ</i><i>ね</i><i>の</i></div>
+<div class="kana"><i>は</i><i>ひ</i><i>ふ</i><i>へ</i><i>ほ</i><i>ま</i><i>み</i><i>む</i><i>め</i><i>も</i><i>や</i><i>ゆ</i><i>よ</i><i>ら</i><i>り</i><i>る</i><i>れ</i><i>ろ</i><i>わ</i><i>ゐ</i><i>ゑ</i><i>を</i><i>ん</i><i>ゔ</i></div>
+<div class="kana"><i>が</i><i>ぎ</i><i>ぐ</i><i>げ</i><i>ご</i><i>ざ</i><i>じ</i><i>ず</i><i>ぜ</i><i>ぞ</i><i>だ</i><i>ぢ</i><i>づ</i><i>で</i><i>ど</i><i>ば</i><i>び</i><i>ぶ</i><i>べ</i><i>ぼ</i><i>ぱ</i><i>ぴ</i><i>ぷ</i><i>ぺ</i><i>ぽ</i></div>
+<div class="kana"><i>ア</i><i>イ</i><i>ウ</i><i>エ</i><i>オ</i><i>カ</i><i>キ</i><i>ク</i><i>ケ</i><i>コ</i><i>サ</i><i>シ</i><i>ス</i><i>セ</i><i>ソ</i><i>タ</i><i>チ</i><i>ツ</i><i>テ</i><i>ト</i><i>ナ</i><i>ニ</i><i>ヌ</i><i>ネ</i><i>ノ</i></div>
+<div class="kana"><i>ハ</i><i>ヒ</i><i>フ</i><i>ヘ</i><i>ホ</i><i>マ</i><i>ミ</i><i>ム</i><i>メ</i><i>モ</i><i>ヤ</i><i>ユ</i><i>ヨ</i><i>ラ</i><i>リ</i><i>ル</i><i>レ</i><i>ロ</i><i>ワ</i><i>ヰ</i><i>ヱ</i><i>ヲ</i><i>ン</i><i>ヴ</i><i>ー</i></div>
+<div class="kana"><i>ガ</i><i>ギ</i><i>グ</i><i>ゲ</i><i>ゴ</i><i>ザ</i><i>ジ</i><i>ズ</i><i>ゼ</i><i>ゾ</i><i>ダ</i><i>ヂ</i><i>ヅ</i><i>デ</i><i>ド</i><i>バ</i><i>ビ</i><i>ブ</i><i>ベ</i><i>ボ</i><i>パ</i><i>ピ</i><i>プ</i><i>ペ</i><i>ポ</i></div>
+<div class="kana"><i>ぁ</i><i>ぃ</i><i>ぅ</i><i>ぇ</i><i>ぉ</i><i>っ</i><i>ゃ</i><i>ゅ</i><i>ょ</i><i>ゎ</i><i>ァ</i><i>ィ</i><i>ゥ</i><i>ェ</i><i>ォ</i><i>ッ</i><i>ャ</i><i>ュ</i><i>ョ</i><i>ヮ</i></div>
+<div class="kana"><i>日</i><i>本</i><i>語</i><i>東</i><i>京</i><i>春</i><i>夏</i><i>秋</i><i>冬</i><i>海</i><i>空</i><i>花</i><i>鳥</i><i>風</i><i>月</i><i>山</i><i>川</i><i>道</i><i>永</i><i>遠</i><i>愛</i><i>議</i><i>驚</i><i>鬱</i><i>鷹</i></div>
+<div class="kana"><i>、</i><i>。</i><i>・</i><i>「</i><i>」</i><i>『</i><i>』</i><i>（</i><i>）</i><i>！</i><i>？</i><i>〜</i></div>
+</div>
+</div>
+</details>
+</section>
+<section id="m2code-use-it-on-a-computer">
+<h3>Use it on a computer</h3>
+<p>Unpack <a href="https://github.com/menimani/fonts/releases/download/m2code-v0.101/m2code.zip" translate="no">m2code.zip</a> and install the four .ttf files.</p>
+</section>
+<section id="m2code-use-it-on-a-website">
+<h3>Use it on a website</h3>
+<div class="mil-stack">
+<p>On menimani.jp and the sites below it, link the CSS of this site.</p>
+<div><pre tabindex="0" class="use" translate="no"><span class="code-tag">&lt;link</span> <span class="code-name">rel</span>=<span class="code-value">"stylesheet"</span> <span class="code-name">href</span>=<span class="code-value">"https://fonts.menimani.jp/m2code/v0.css"</span><span class="code-tag">&gt;</span>
+<span class="code-tag">pre, code</span> { <span class="code-name">font-family</span>: <span class="code-value">m2code, monospace</span>; }</pre></div>
+<p>On another site, put the content of <a href="https://github.com/menimani/fonts/releases/download/m2code-v0.101/m2code-web.zip" translate="no">m2code-web.zip</a> into a folder, such as <code translate="no">fonts</code>.</p>
+<div><pre tabindex="0" class="use" translate="no"><span class="code-tag">&lt;link</span> <span class="code-name">rel</span>=<span class="code-value">"stylesheet"</span> <span class="code-name">href</span>=<span class="code-value">"/fonts/m2code/v0.css"</span><span class="code-tag">&gt;</span>
+<span class="code-tag">pre, code</span> { <span class="code-name">font-family</span>: <span class="code-value">m2code, monospace</span>; }</pre></div>
 </div>
 </section>
-
-<section>
-<h2 class="mil-title" translate="no">m2code</h2>
-<div class="mil-card mil-stack" style="gap: var(--mil-space-4)">
-<p>コードのための等幅フォントです。半角2字と全角1字が同じ幅です。</p>
-<pre class="sample code" translate="no"><i>// 日付と金額で予定を絞り込む</i>
-<b>const</b> found = plans.filter((p) =&gt; p.date &gt;= from &amp;&amp; p.cost &lt;= 10000);
-<b>if</b> (found.length === 0) <b>return</b> "条件に合う予定はありません";
-
-┌────────────┬────────────────────┬──────────┐
-│ 2027-09-11 │ 海辺のホテル       │   12,400 │
-│ 2027-09-13 │ Evening concert    │    9,800 │
-└────────────┴────────────────────┴──────────┘</pre>
-<div class="part mil-stack">
-<h3>サイトで使う</h3>
-<pre class="use code" translate="no">&lt;link rel="stylesheet" href="https://fonts.menimani.jp/m2code/v0.css"&gt;
-
-pre, code { font-family: m2code, monospace; }</pre>
-<p><a href="https://github.com/menimani/fonts/releases/download/m2code-v0.100/m2code.zip">m2code 0.100 をダウンロード</a></p>
-</div>
-</div>
 </section>
 
-<div class="mil-card"><p>どちらも SIL Open Font License 1.1 で使えます。<a href="m2sans/OFL.txt">m2sansのライセンス</a>、<a href="m2code/OFL.txt">m2codeのライセンス</a>、<a href="https://github.com/menimani/fonts">GitHubのリポジトリ</a></p></div>
+<section class="font" id="m2sans">
+<h2 translate="no">m2sans</h2>
+<p>A Japanese font for text and app screens: Regular, <b>Bold</b>, <i>Italic</i> and <b><i>Bold Italic</i></b>.</p>
+<section id="m2sans-text">
+<h3>Text</h3>
+<div class="demo" lang="ja" translate="no"><div class="fit"><p class="headline">日本語と English が、<br>ひとつの文章になじむ。</p></div>
+<p style="margin-top: var(--mil-space-3)">海辺のホテルは駅から7分です。チェックインは 15:00 から、朝食は 7:30 から、Wi-Fi は全室で使えます。<br>The quick brown fox jumps over the lazy dog. <i>Italic letters lean.</i></p></div>
+</section>
+<section id="m2sans-list">
+<h3>List</h3>
+<div class="demo" inert><div class="mil-card" lang="ja" translate="no"><div class="mil-list"><table><colgroup><col style="width: 7.5rem"><col style="width: 6.5rem"><col><col style="width: 6rem"></colgroup><thead><tr><th>Date</th><th>Category</th><th>Name</th><th class="mil-num">Cost</th></tr></thead><tbody>
+<tr><td data-fold="side">2027-09-11</td><td data-fold="sub"><span class="mil-dot mil-kind-b"></span> Stay</td><td data-fold="main">海辺のホテル</td><td data-fold="value" class="mil-num">¥12,400</td></tr>
+<tr><td data-fold="side">2027-09-13</td><td data-fold="sub"><span class="mil-dot mil-kind-c"></span> Travel</td><td data-fold="main">電車の切符（往復）</td><td data-fold="value" class="mil-num">¥4,580</td></tr>
+<tr aria-selected="true"><td data-fold="side">2027-09-13</td><td data-fold="sub"><span class="mil-dot mil-kind-a"></span> Event</td><td data-fold="main">夜のコンサート</td><td data-fold="value" class="mil-num">¥9,800</td></tr>
+<tr><td data-fold="side">2027-09-14</td><td data-fold="sub"><span class="mil-dot mil-kind-c"></span> Travel</td><td data-fold="main">島へ渡るフェリー</td><td data-fold="value" class="mil-num">¥1,110</td></tr>
+<tr><td data-fold="side">2027-09-18</td><td data-fold="sub"><span class="mil-dot mil-kind-d"></span> Notice</td><td data-fold="main">写真の受け取り</td><td data-fold="value" class="mil-num">¥880</td></tr>
+</tbody></table></div></div></div>
+</section>
+<section id="m2sans-form">
+<h3>Form</h3>
+<div class="demo" inert><div class="mil-card form" lang="ja" translate="no"><div class="mil-stack" style="gap: var(--mil-space-3)"><label class="mil-field">Name<input value="夜のコンサート"><small></small></label><label class="mil-field">Location<input value="港のホール 2階"><small></small></label><div class="mil-actions"><button class="mil-btn">Cancel</button><button class="mil-btn mil-btn--commit">Save</button></div></div></div></div>
+</section>
+<section id="m2sans-characters">
+<h3>Characters</h3>
+<details class="mil-fold">
+<summary>Letters, figures, signs, kana and some kanji</summary>
+<div class="glyphs">
+<div class="mil-checks">
+<label class="mil-switch"><input type="checkbox" role="switch" class="to-bold" autocomplete="off">Bold</label>
+<label class="mil-switch"><input type="checkbox" role="switch" class="to-italic" autocomplete="off">Italic</label>
+</div>
+<div class="sheet" lang="ja" translate="no">
+<div><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i><i>F</i><i>G</i><i>H</i><i>I</i><i>J</i><i>K</i><i>L</i><i>M</i><i>N</i><i>O</i><i>P</i><i>Q</i><i>R</i><i>S</i><i>T</i><i>U</i><i>V</i><i>W</i><i>X</i><i>Y</i><i>Z</i></div>
+<div><i>a</i><i>b</i><i>c</i><i>d</i><i>e</i><i>f</i><i>g</i><i>h</i><i>i</i><i>j</i><i>k</i><i>l</i><i>m</i><i>n</i><i>o</i><i>p</i><i>q</i><i>r</i><i>s</i><i>t</i><i>u</i><i>v</i><i>w</i><i>x</i><i>y</i><i>z</i></div>
+<div><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>
+<div><i>!</i><i>"</i><i>#</i><i>$</i><i>%</i><i>&amp;</i><i>'</i><i>(</i><i>)</i><i>*</i><i>+</i><i>,</i><i>-</i><i>.</i><i>/</i><i>:</i><i>;</i><i>&lt;</i><i>=</i><i>&gt;</i><i>?</i><i>@</i><i>[</i><i>\</i><i>]</i><i>^</i><i>_</i><i>`</i><i>{</i><i>|</i><i>}</i><i>~</i></div>
+<div class="kana"><i>あ</i><i>い</i><i>う</i><i>え</i><i>お</i><i>か</i><i>き</i><i>く</i><i>け</i><i>こ</i><i>さ</i><i>し</i><i>す</i><i>せ</i><i>そ</i><i>た</i><i>ち</i><i>つ</i><i>て</i><i>と</i><i>な</i><i>に</i><i>ぬ</i><i>ね</i><i>の</i></div>
+<div class="kana"><i>は</i><i>ひ</i><i>ふ</i><i>へ</i><i>ほ</i><i>ま</i><i>み</i><i>む</i><i>め</i><i>も</i><i>や</i><i>ゆ</i><i>よ</i><i>ら</i><i>り</i><i>る</i><i>れ</i><i>ろ</i><i>わ</i><i>ゐ</i><i>ゑ</i><i>を</i><i>ん</i><i>ゔ</i></div>
+<div class="kana"><i>が</i><i>ぎ</i><i>ぐ</i><i>げ</i><i>ご</i><i>ざ</i><i>じ</i><i>ず</i><i>ぜ</i><i>ぞ</i><i>だ</i><i>ぢ</i><i>づ</i><i>で</i><i>ど</i><i>ば</i><i>び</i><i>ぶ</i><i>べ</i><i>ぼ</i><i>ぱ</i><i>ぴ</i><i>ぷ</i><i>ぺ</i><i>ぽ</i></div>
+<div class="kana"><i>ア</i><i>イ</i><i>ウ</i><i>エ</i><i>オ</i><i>カ</i><i>キ</i><i>ク</i><i>ケ</i><i>コ</i><i>サ</i><i>シ</i><i>ス</i><i>セ</i><i>ソ</i><i>タ</i><i>チ</i><i>ツ</i><i>テ</i><i>ト</i><i>ナ</i><i>ニ</i><i>ヌ</i><i>ネ</i><i>ノ</i></div>
+<div class="kana"><i>ハ</i><i>ヒ</i><i>フ</i><i>ヘ</i><i>ホ</i><i>マ</i><i>ミ</i><i>ム</i><i>メ</i><i>モ</i><i>ヤ</i><i>ユ</i><i>ヨ</i><i>ラ</i><i>リ</i><i>ル</i><i>レ</i><i>ロ</i><i>ワ</i><i>ヰ</i><i>ヱ</i><i>ヲ</i><i>ン</i><i>ヴ</i><i>ー</i></div>
+<div class="kana"><i>ガ</i><i>ギ</i><i>グ</i><i>ゲ</i><i>ゴ</i><i>ザ</i><i>ジ</i><i>ズ</i><i>ゼ</i><i>ゾ</i><i>ダ</i><i>ヂ</i><i>ヅ</i><i>デ</i><i>ド</i><i>バ</i><i>ビ</i><i>ブ</i><i>ベ</i><i>ボ</i><i>パ</i><i>ピ</i><i>プ</i><i>ペ</i><i>ポ</i></div>
+<div class="kana"><i>ぁ</i><i>ぃ</i><i>ぅ</i><i>ぇ</i><i>ぉ</i><i>っ</i><i>ゃ</i><i>ゅ</i><i>ょ</i><i>ゎ</i><i>ァ</i><i>ィ</i><i>ゥ</i><i>ェ</i><i>ォ</i><i>ッ</i><i>ャ</i><i>ュ</i><i>ョ</i><i>ヮ</i></div>
+<div class="kana"><i>日</i><i>本</i><i>語</i><i>東</i><i>京</i><i>春</i><i>夏</i><i>秋</i><i>冬</i><i>海</i><i>空</i><i>花</i><i>鳥</i><i>風</i><i>月</i><i>山</i><i>川</i><i>道</i><i>永</i><i>遠</i><i>愛</i><i>議</i><i>驚</i><i>鬱</i><i>鷹</i></div>
+<div class="kana"><i>、</i><i>。</i><i>・</i><i>「</i><i>」</i><i>『</i><i>』</i><i>（</i><i>）</i><i>！</i><i>？</i><i>〜</i></div>
+</div>
+</div>
+</details>
+</section>
+<section id="m2sans-use-it-on-a-computer">
+<h3>Use it on a computer</h3>
+<p>Unpack <a href="https://github.com/menimani/fonts/releases/download/m2sans-v0.101/m2sans.zip" translate="no">m2sans.zip</a> and install the four .ttf files.</p>
+</section>
+<section id="m2sans-use-it-on-a-website">
+<h3>Use it on a website</h3>
+<div class="mil-stack">
+<p>On menimani.jp and the sites below it, link the CSS of this site.</p>
+<div><pre tabindex="0" class="use" translate="no"><span class="code-tag">&lt;link</span> <span class="code-name">rel</span>=<span class="code-value">"stylesheet"</span> <span class="code-name">href</span>=<span class="code-value">"https://fonts.menimani.jp/m2sans/v0.css"</span><span class="code-tag">&gt;</span>
+<span class="code-tag">body</span> { <span class="code-name">font-family</span>: <span class="code-value">m2sans, sans-serif</span>; }</pre></div>
+<p>On another site, put the content of <a href="https://github.com/menimani/fonts/releases/download/m2sans-v0.101/m2sans-web.zip" translate="no">m2sans-web.zip</a> into a folder, such as <code translate="no">fonts</code>.</p>
+<div><pre tabindex="0" class="use" translate="no"><span class="code-tag">&lt;link</span> <span class="code-name">rel</span>=<span class="code-value">"stylesheet"</span> <span class="code-name">href</span>=<span class="code-value">"/fonts/m2sans/v0.css"</span><span class="code-tag">&gt;</span>
+<span class="code-tag">body</span> { <span class="code-name">font-family</span>: <span class="code-value">m2sans, sans-serif</span>; }</pre></div>
+</div>
+</section>
+</section>
+
+<section id="download">
+<h2>Download</h2>
+<ul class="mil-rows">
+<li><a href="https://github.com/menimani/fonts/releases/download/m2code-v0.101/m2code.zip">Download m2code 0.101 for computers</a></li>
+<li><a href="https://github.com/menimani/fonts/releases/download/m2code-v0.101/m2code-web.zip">Download m2code 0.101 for websites</a></li>
+<li><a href="https://github.com/menimani/fonts/releases/download/m2sans-v0.101/m2sans.zip">Download m2sans 0.101 for computers</a></li>
+<li><a href="https://github.com/menimani/fonts/releases/download/m2sans-v0.101/m2sans-web.zip">Download m2sans 0.101 for websites</a></li>
+</ul>
+</section>
+
+<section id="license">
+<h2>License</h2>
+<div class="mil-stack">
+<p>Both fonts are under the SIL Open Font License 1.1.</p>
+<ul class="mil-rows">
+<li><a href="m2code/OFL.txt">License of m2code</a></li>
+<li><a href="m2sans/OFL.txt">License of m2sans</a></li>
+<li><a href="https://github.com/menimani/fonts">Repository on GitHub</a></li>
+</ul>
+</div>
+</section>
+</div>
 </main>
+<nav class="side mil-card" aria-label="On this page">
+<h2 translate="no"><a href="#m2code">m2code</a></h2><ul><li><a href="#m2code-code">Code</a></li><li><a href="#m2code-half-width-and-full-width">Half-width and full-width</a></li><li><a href="#m2code-similar-characters">Similar characters</a></li><li><a href="#m2code-lines-and-a-table">Lines and a table</a></li><li><a href="#m2code-terminal">Terminal</a></li><li><a href="#m2code-characters">Characters</a></li><li><a href="#m2code-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2code-use-it-on-a-website">Use it on a website</a></li></ul>
+<h2 translate="no"><a href="#m2sans">m2sans</a></h2><ul><li><a href="#m2sans-text">Text</a></li><li><a href="#m2sans-list">List</a></li><li><a href="#m2sans-form">Form</a></li><li><a href="#m2sans-characters">Characters</a></li><li><a href="#m2sans-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2sans-use-it-on-a-website">Use it on a website</a></li></ul>
+<h2><a href="#download">Download</a></h2>
+<h2><a href="#license">License</a></h2>
+</nav>
 </div>
+</div>
+<script>
+const links = new Map([...document.querySelectorAll(".side a")].map((link) => [link.hash.slice(1), link]));
+const parts = [...links.keys()].map((id) => document.getElementById(id));
+const mark = () => {
+  const line = document.querySelector(".mil-bar").offsetHeight + 40;
+  const top = (part) => part.getBoundingClientRect().top;
+  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  let current = end ? parts.at(-1) : parts.findLast((part) => top(part) <= line);
+  // Parts side by side, and those on the last screen, are told apart by the link that was pressed.
+  const pressed = document.getElementById(location.hash.slice(1));
+  if (links.has(pressed?.id) && current && (end ? top(pressed) > 0 : top(pressed) === top(current))) current = pressed;
+  for (const [id, link] of links) id === current?.id ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current");
+};
+addEventListener("scroll", mark, { passive: true });
+addEventListener("resize", mark);
+addEventListener("hashchange", mark);
+mark();
+document.querySelector(".contents").addEventListener("click", (event) => {
+  if (event.target.closest("a")) event.currentTarget.open = false;
+});
+for (const code of document.querySelectorAll("pre")) {
+  const bar = document.createElement("div");
+  bar.className = "scrollbar";
+  bar.setAttribute("aria-hidden", "true");
+  bar.innerHTML = "<div><div></div></div>";
+  code.after(bar);
+  code.classList.add("barred");
+  const thumb = bar.firstChild.firstChild;
+  let x = 0;
+  const draw = () => {
+    bar.hidden = code.scrollWidth <= code.clientWidth;
+    code.tabIndex = bar.hidden ? -1 : 0;
+    thumb.style.width = `${100 * code.clientWidth / code.scrollWidth}%`;
+    thumb.style.marginLeft = `${100 * code.scrollLeft / code.scrollWidth}%`;
+  };
+  code.addEventListener("scroll", draw, { passive: true });
+  new ResizeObserver(draw).observe(code);
+  document.fonts.addEventListener("loadingdone", draw);
+  bar.addEventListener("pointerdown", (event) => {
+    x = event.clientX;
+    bar.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  bar.addEventListener("pointermove", (event) => {
+    if (!bar.hasPointerCapture(event.pointerId)) return;
+    code.scrollLeft += (event.clientX - x) * code.scrollWidth / code.clientWidth;
+    x = event.clientX;
+  });
+  draw();
+}
+</script>
 </body>
 </html>
