@@ -1,5 +1,5 @@
-# The list of the files of a font. A new version reaches every site within a day.
+# The list of the files of a font. A browser asks each time whether it is still the same, because a new version removes the old files.
 /*.css
-  Cache-Control: public, max-age=86400
+  Cache-Control: no-cache
 /*
   X-Content-Type-Options: nosniff
