@@ -43,6 +43,8 @@ MIDDLE = 380
 # The middle of the lines in JetBrains Mono, and the height its blocks fill.
 LINES_MIDDLE, BLOCKS = 370, (-300, 1020)
 BOXES, BLOCK_CODES, POWERLINE = range(0x2500, 0x2580), range(0x2580, 0x25A0), range(0xE0B0, 0xE0B4)
+# How far blocks reach into the next cell, so that no gap shows between them. Shades and the thinnest bars stay as they are.
+BLOCK_REACH, BLOCKS_KEPT = 34, "░▒▓▏▕"
 
 QUOTES = "‘’“”"
 # Terminals give these one cell. JetBrains Mono lacks the corner; it is drawn with the lines of its sister └, as tall as in BIZ UD.
@@ -177,7 +179,11 @@ def half_shape(code, contours, weight):
     if code in BLOCK_CODES or code in POWERLINE:
         # As tall as the line.
         up = (sum(WINDOWS)) / (high - low)
-        return [[(x(a), (MIDDLE + (b / K - (low + high) / 2) * up) * K, on) for a, b, on in contour] for contour in contours]
+        contours = [[(x(a), (MIDDLE + (b / K - (low + high) / 2) * up) * K, on) for a, b, on in contour] for contour in contours]
+        if code in BLOCK_CODES and chr(code) not in BLOCKS_KEPT:
+            reach = lambda a: -BLOCK_REACH * K if a < K else (500 + BLOCK_REACH) * K if a > 499 * K else a
+            contours = [[(reach(a), b, on) for a, b, on in contour] for contour in contours]
+        return contours
     if code in BOXES:
         # Strokes across become as thick as upright ones. The corners stay sharp, so that lines connect.
         return swell([[(x(a), b + (MIDDLE - LINES_MIDDLE) * K, on) for a, b, on in contour] for contour in contours], 0, -8 * K)
