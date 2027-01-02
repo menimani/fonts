@@ -34,7 +34,32 @@ main { min-width: 0; }
 .mil .contents a { display: flex; align-items: center; min-height: var(--mil-touch); padding-block: 0; }
 @media (max-width: 53.75rem) { .mil .mil-page { grid-template-columns: minmax(0, 1fr); } .side { display: none; } .contents { display: block; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-h1 + p { margin-top: var(--mil-space-2); }
+.mil-bar h1 { margin: 0; font-size: inherit; line-height: inherit; }
+/* The top: each font at a size that shows its shapes, with its download */
+.mil .mil-page { row-gap: var(--mil-space-4); }
+.top { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: var(--mil-space-4); }
+.top > .mil-card { display: grid; grid-template-rows: auto 1fr auto auto; gap: var(--mil-space-4); padding: clamp(18px, 3vw, 32px); }
+.top h2 { margin: 0; font-size: 1.125rem; }
+.top p { margin: 0; }
+.show { container-type: inline-size; align-self: center; padding-block: clamp(4px, 1vw, 12px); }
+.mil .show p { max-width: none; font-size: min(3rem, 6.9cqi); line-height: 1.35; white-space: nowrap; }
+.top .mil-actions { justify-content: flex-start; align-items: center; gap: var(--mil-space-4); }
+/* The same characters in three fonts, one above the other */
+.top > .why { display: block; grid-column: 1 / -1; padding-block: clamp(16px, 2vw, 22px); container-type: inline-size; }
+.mil .why h2 { margin: 0 0 var(--mil-space-2); font-size: min(2rem, 7cqi); line-height: 1.35; text-wrap: balance; }
+.why ul { margin: 0; padding: 0; list-style: none; }
+.why li { --size: min(5rem, 9cqi); display: grid; grid-template-columns: 7.5rem 1fr 1.2fr calc(2.05 * var(--size)); align-items: center; }
+.why li + li { border-top: 1px solid var(--mil-card-base-line); }
+.why b { font-weight: 400; }
+.why li:first-child b { color: var(--mil-text-label-text); }
+.why span { font-size: var(--size); line-height: 1.2; white-space: nowrap; }
+.why svg { height: 1.16em; vertical-align: -.28em; fill: currentColor; }
+@container (max-width: 40rem) { .why li { --size: min(4.5rem, 14.5cqi); grid-template-columns: 1fr 1.45fr calc(2.05 * var(--size)); padding-block: 4px; } .why b { grid-column: 1 / -1; } }
+.mono { font-family: m2code, monospace; }
+.font:first-child > h2 { margin-top: 0; }
+[lang="ja"] { line-break: strict; }
+/* A name in the list breaks between words, not inside one. */
+.mil-list [data-fold="main"] { word-break: auto-phrase; }
 /* Two columns where both fit, one below the other elsewhere */
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--least), 100%), 1fr)); gap: 0 var(--mil-space-3); }
 /* Boxes side by side are equally tall. */
@@ -42,13 +67,15 @@ h1 + p { margin-top: var(--mil-space-2); }
 /* A sample stands in a box on the color of the page, as on the pages of Mil. */
 .demo, .use, .sheet { border-radius: var(--mil-radius-card); background: var(--mil-page-base-background); }
 .demo { padding: var(--mil-space-4); }
+.mil .mil-card .demo p + p { margin-top: var(--mil-space-3); }
 .form { max-width: 26.25rem; }
 .use, .sheet { padding: 12px 14px; line-height: 1.6; }
-@media (max-width: 32.5rem) { .demo { padding: 10px; } }
+/* On a phone a card needs no second box around it. */
+@media (max-width: 32.5rem) { .demo { padding: 10px; } .demo:has(> .mil-card) { padding: 0; background: none; } }
 /* Large letters follow the width of their box, so that a line stays a line. */
 .fit { container-type: inline-size; }
 .mil .mil-card .fit > * { max-width: none; line-height: 1.43; }
-.headline { font-size: min(var(--mil-text-page), 9cqi); font-weight: 700; }
+.headline { font-size: min(var(--mil-text-page), 9cqi); font-weight: 700; text-spacing-trim: trim-start; }
 
 .cells { width: calc(10em + 1px); font-size: min(var(--mil-text-page), 9.9cqi); background: repeating-linear-gradient(90deg, var(--mil-control) 0 1px, transparent 1px 1em); }
 .signs { font-size: min(var(--mil-text-page), 9.3cqi); }
@@ -77,22 +104,32 @@ pre { font-size: var(--mil-text-body); white-space: pre; overflow: auto hidden; 
 </head>
 <body class="mil">
 <div class="mil-screen">
-<header class="mil-bar"><strong translate="no">fonts</strong></header>
+<header class="mil-bar"><h1><strong translate="no">fonts</strong></h1></header>
 <div class="mil-page">
+<div class="top">
+<!-- The shapes of Noto Sans JP are drawn here, so that they are the same on every computer. It is under the SIL Open Font License 1.1. -->
+<div class="mil-card why"><h2>Characters you can tell apart, in code and in text</h2>
+<ul aria-label="The same characters in three fonts">
+<li translate="no"><b>Noto Sans JP</b><span lang="ja"><svg viewBox="0 -880 555 1160" style="width:0.555em" aria-hidden="true"><path d="M278 13Q209 13 157 -29Q106 -71 78 -156Q50 -241 50 -369Q50 -497 78 -580Q106 -664 157 -705Q209 -746 278 -746Q348 -746 399 -705Q450 -663 478 -580Q506 -497 506 -369Q506 -241 478 -156Q450 -71 399 -29Q348 13 278 13ZM278 -61Q320 -61 351 -93Q383 -125 400 -194Q418 -262 418 -369Q418 -476 400 -544Q383 -611 351 -642Q320 -674 278 -674Q237 -674 205 -642Q173 -611 156 -544Q138 -476 138 -369Q138 -262 156 -194Q173 -125 205 -93Q237 -61 278 -61Z"/></svg><svg viewBox="0 -880 742 1160" style="width:0.742em" aria-hidden="true"><path d="M371 13Q279 13 209 -33Q138 -80 98 -166Q58 -252 58 -369Q58 -487 98 -571Q138 -656 209 -701Q279 -746 371 -746Q463 -746 534 -701Q604 -655 644 -571Q684 -487 684 -369Q684 -252 644 -166Q604 -80 534 -33Q463 13 371 13ZM371 -68Q437 -68 486 -105Q535 -142 562 -210Q589 -278 589 -369Q589 -461 562 -527Q535 -594 486 -630Q437 -665 371 -665Q306 -665 256 -630Q207 -594 180 -527Q153 -461 153 -369Q153 -278 180 -210Q207 -142 256 -105Q306 -68 371 -68Z"/></svg></span><span lang="ja"><svg viewBox="0 -880 555 1160" style="width:0.555em" aria-hidden="true"><path d="M88 0V-76H252V-623H121V-681Q170 -690 207 -703Q243 -716 273 -733H343V-76H490V0Z"/></svg><svg viewBox="0 -880 284 1160" style="width:0.284em" aria-hidden="true"><path d="M188 13Q154 13 133 -1Q112 -15 102 -43Q92 -70 92 -108V-796H184V-102Q184 -81 191 -72Q199 -63 209 -63Q213 -63 217 -63Q221 -64 228 -65L241 5Q231 8 219 11Q207 13 188 13Z"/></svg><svg viewBox="0 -880 293 1160" style="width:0.293em" aria-hidden="true"><path d="M101 0V-733H193V0Z"/></svg><svg viewBox="0 -880 270 1160" style="width:0.27em" aria-hidden="true"><path d="M103 279V-838H167V279Z"/></svg></span><span lang="ja"><svg viewBox="0 -880 1000 1160" style="width:1em" aria-hidden="true"><path d="M102 -433Q117 -432 139 -431Q161 -429 187 -429Q214 -428 241 -428Q257 -428 291 -428Q324 -428 369 -428Q414 -428 465 -428Q515 -428 566 -428Q616 -428 662 -428Q707 -428 740 -428Q773 -428 789 -428Q827 -428 854 -430Q881 -432 897 -433V-335Q882 -336 853 -338Q823 -340 790 -340Q774 -340 740 -340Q706 -340 661 -340Q617 -340 566 -340Q515 -340 465 -340Q414 -340 369 -340Q325 -340 291 -340Q257 -340 241 -340Q200 -340 163 -338Q126 -337 102 -335Z"/></svg><svg viewBox="0 -880 1000 1160" style="width:1em" aria-hidden="true"><path d="M44 -431H960V-349H44Z"/></svg></span></li>
+<li class="mono" translate="no"><b>m2code</b><span lang="ja">0O</span><span lang="ja">1lI|</span><span lang="ja">ー一</span></li>
+<li translate="no"><b>m2sans</b><span lang="ja">0O</span><span lang="ja">1lI|</span><span lang="ja">ー一</span></li>
+</ul></div>
+<div class="mil-card"><h2 translate="no">m2code</h2><div class="show"><p class="mono" lang="ja" translate="no"><span class="code-tag">const</span> id = <span class="code-value">"O0-1lI8B"</span>;<br><span class="code-name">show</span>(<span class="code-value">`番号は ${id} です。`</span>);</p></div><p>For code. Half-width is exactly half of full-width.</p>
+<div class="mil-actions"><a class="mil-btn" href="https://github.com/menimani/fonts/releases/download/m2code-v1.0/m2code.zip">Download m2code</a><a href="#m2code">Samples</a></div></div>
+<div class="mil-card"><h2 translate="no">m2sans</h2><div class="show"><p lang="ja" translate="no">番号は O0-1lI8B です。<br>窓口でお見せください。</p></div><p>For text and app screens. Japanese and English read as one.</p>
+<div class="mil-actions"><a class="mil-btn" href="https://github.com/menimani/fonts/releases/download/m2sans-v1.0/m2sans.zip">Download m2sans</a><a href="#m2sans">Samples</a></div></div>
+</div>
 <main>
 <details class="contents mil-card"><summary>On this page</summary><nav aria-label="On this page">
-<h2 translate="no"><a href="#m2code">m2code</a></h2><ul><li><a href="#m2code-code">Code</a></li><li><a href="#m2code-half-width-and-full-width">Half-width and full-width</a></li><li><a href="#m2code-similar-characters">Similar characters</a></li><li><a href="#m2code-lines-and-a-table">Lines and a table</a></li><li><a href="#m2code-terminal">Terminal</a></li><li><a href="#m2code-characters">Characters</a></li><li><a href="#m2code-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2code-use-it-on-a-website">Use it on a website</a></li></ul>
-<h2 translate="no"><a href="#m2sans">m2sans</a></h2><ul><li><a href="#m2sans-text">Text</a></li><li><a href="#m2sans-list">List</a></li><li><a href="#m2sans-form">Form</a></li><li><a href="#m2sans-characters">Characters</a></li><li><a href="#m2sans-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2sans-use-it-on-a-website">Use it on a website</a></li></ul>
+<h2 translate="no"><a href="#m2code">m2code</a></h2><ul><li><a href="#m2code-code">Code</a></li><li><a href="#m2code-columns-stay-straight">Columns stay straight</a></li><li><a href="#m2code-similar-characters">Similar characters</a></li><li><a href="#m2code-lines-and-a-table">Lines and a table</a></li><li><a href="#m2code-terminal">Terminal</a></li><li><a href="#m2code-characters">Characters</a></li><li><a href="#m2code-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2code-use-it-on-a-website">Use it on a website</a></li></ul>
+<h2 translate="no"><a href="#m2sans">m2sans</a></h2><ul><li><a href="#m2sans-text">Text</a></li><li><a href="#m2sans-figures-line-up">Figures line up</a></li><li><a href="#m2sans-form">Form</a></li><li><a href="#m2sans-characters">Characters</a></li><li><a href="#m2sans-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2sans-use-it-on-a-website">Use it on a website</a></li></ul>
 <h2><a href="#download">Download</a></h2>
 <h2><a href="#license">License</a></h2>
 </nav></details>
 <div class="mil-card mil-reading">
-<h1>Japanese fonts for code and text</h1>
-<p>m2code and m2sans are free to use on computers and websites.</p>
-
 <section class="font m2code" id="m2code">
 <h2 translate="no">m2code</h2>
-<p>A monospaced Japanese font for code: Regular, Bold, Italic and Bold Italic.</p>
+<p>A monospaced Japanese font for code: <span class="mono">Regular</span>, <b class="mono">Bold</b>, <i class="mono">Italic</i> and <b class="mono"><i>Bold Italic</i></b>.</p>
 <section id="m2code-code">
 <h3>Code</h3>
 <div class="demo"><pre tabindex="0" class="code" lang="ja" translate="no"><i>// Find plans by date and cost</i>
@@ -106,14 +143,14 @@ pre { font-size: var(--mil-text-body); white-space: pre; overflow: auto hidden; 
 }</pre></div>
 </section>
 <div class="two" style="--least: 20rem">
-<section id="m2code-half-width-and-full-width">
-<h3>Half-width and full-width</h3>
+<section id="m2code-columns-stay-straight">
+<h3>Columns stay straight</h3>
 <div class="demo"><div class="fit"><pre tabindex="0" class="cells" lang="ja" translate="no">全角と半角で幅が揃う
 const a = [1, 2, 3];</pre></div></div>
 </section>
 <section id="m2code-similar-characters">
 <h3>Similar characters</h3>
-<div class="demo"><div class="fit"><pre tabindex="0" class="signs" translate="no">0O 1lI| ij 5S 8B ;:.
+<div class="demo"><div class="fit"><pre tabindex="0" class="signs" translate="no">5S 8B 2Z ij rn m ;:,.
 {} [] () &lt;&gt; "' ` ~-_</pre></div></div>
 </section>
 </div>
@@ -188,11 +225,13 @@ const a = [1, 2, 3];</pre></div></div>
 <p>A Japanese font for text and app screens: Regular, <b>Bold</b>, <i>Italic</i> and <b><i>Bold Italic</i></b>.</p>
 <section id="m2sans-text">
 <h3>Text</h3>
-<div class="demo" lang="ja" translate="no"><div class="fit"><p class="headline">日本語と English が、<br>ひとつの文章になじむ。</p></div>
-<p style="margin-top: var(--mil-space-3)">海辺のホテルは駅から7分です。チェックインは 15:00 から、朝食は 7:30 から、Wi-Fi は全室で使えます。<br>The quick brown fox jumps over the lazy dog. <i>Italic letters lean.</i></p></div>
+<div class="demo" lang="ja" translate="no"><div class="fit"><p class="headline">「海は見えますか。」<br>「はい。」「全室から。」</p></div>
+<p style="margin-top: var(--mil-space-3)">海辺のホテルは駅から７分です。チェックインは 15:00 から、朝食は 7:30 から、Wi-Fi は全室で使えます。「早割」「連泊割」は 25% 引きです。</p>
+<p>窓を開けると、すぐ下に港が見えます。朝は漁から戻った船が並び、夕方は島へ渡る最後のフェリーがゆっくり出ていきます。１階の食堂では、その日に届いた魚を出しています。夜は波の音がよく聞こえるので、早めに休むのがおすすめです。</p>
+<p>The quick brown fox jumps over the lazy dog. <i>Italic letters lean.</i></p></div>
 </section>
-<section id="m2sans-list">
-<h3>List</h3>
+<section id="m2sans-figures-line-up">
+<h3>Figures line up</h3>
 <div class="demo" inert><div class="mil-card" lang="ja" translate="no"><div class="mil-list"><table><colgroup><col style="width: 7.5rem"><col style="width: 6.5rem"><col><col style="width: 6rem"></colgroup><thead><tr><th>Date</th><th>Category</th><th>Name</th><th class="mil-num">Cost</th></tr></thead><tbody>
 <tr><td data-fold="side">2027-09-11</td><td data-fold="sub"><span class="mil-dot mil-kind-b"></span> Stay</td><td data-fold="main">海辺のホテル</td><td data-fold="value" class="mil-num">¥12,400</td></tr>
 <tr><td data-fold="side">2027-09-13</td><td data-fold="sub"><span class="mil-dot mil-kind-c"></span> Travel</td><td data-fold="main">電車の切符（往復）</td><td data-fold="value" class="mil-num">¥4,580</td></tr>
@@ -203,7 +242,7 @@ const a = [1, 2, 3];</pre></div></div>
 </section>
 <section id="m2sans-form">
 <h3>Form</h3>
-<div class="demo" inert><div class="mil-card form" lang="ja" translate="no"><div class="mil-stack" style="gap: var(--mil-space-3)"><label class="mil-field">Name<input value="夜のコンサート"><small></small></label><label class="mil-field">Location<input value="港のホール 2階"><small></small></label><div class="mil-actions"><button class="mil-btn">Cancel</button><button class="mil-btn mil-btn--commit">Save</button></div></div></div></div>
+<div class="demo" inert><div class="mil-card form" lang="ja" translate="no"><div class="mil-stack" style="gap: var(--mil-space-3)"><label class="mil-field">Name<input value="夜のコンサート"><small></small></label><label class="mil-field">Location<input value="港のホール ２階"><small></small></label><div class="mil-actions"><button class="mil-btn">Cancel</button><button class="mil-btn mil-btn--commit">Save</button></div></div></div></div>
 </section>
 <section id="m2sans-characters">
 <h3>Characters</h3>
@@ -273,8 +312,8 @@ const a = [1, 2, 3];</pre></div></div>
 </div>
 </main>
 <nav class="side mil-card" aria-label="On this page">
-<h2 translate="no"><a href="#m2code">m2code</a></h2><ul><li><a href="#m2code-code">Code</a></li><li><a href="#m2code-half-width-and-full-width">Half-width and full-width</a></li><li><a href="#m2code-similar-characters">Similar characters</a></li><li><a href="#m2code-lines-and-a-table">Lines and a table</a></li><li><a href="#m2code-terminal">Terminal</a></li><li><a href="#m2code-characters">Characters</a></li><li><a href="#m2code-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2code-use-it-on-a-website">Use it on a website</a></li></ul>
-<h2 translate="no"><a href="#m2sans">m2sans</a></h2><ul><li><a href="#m2sans-text">Text</a></li><li><a href="#m2sans-list">List</a></li><li><a href="#m2sans-form">Form</a></li><li><a href="#m2sans-characters">Characters</a></li><li><a href="#m2sans-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2sans-use-it-on-a-website">Use it on a website</a></li></ul>
+<h2 translate="no"><a href="#m2code">m2code</a></h2><ul><li><a href="#m2code-code">Code</a></li><li><a href="#m2code-columns-stay-straight">Columns stay straight</a></li><li><a href="#m2code-similar-characters">Similar characters</a></li><li><a href="#m2code-lines-and-a-table">Lines and a table</a></li><li><a href="#m2code-terminal">Terminal</a></li><li><a href="#m2code-characters">Characters</a></li><li><a href="#m2code-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2code-use-it-on-a-website">Use it on a website</a></li></ul>
+<h2 translate="no"><a href="#m2sans">m2sans</a></h2><ul><li><a href="#m2sans-text">Text</a></li><li><a href="#m2sans-figures-line-up">Figures line up</a></li><li><a href="#m2sans-form">Form</a></li><li><a href="#m2sans-characters">Characters</a></li><li><a href="#m2sans-use-it-on-a-computer">Use it on a computer</a></li><li><a href="#m2sans-use-it-on-a-website">Use it on a website</a></li></ul>
 <h2><a href="#download">Download</a></h2>
 <h2><a href="#license">License</a></h2>
 </nav>
