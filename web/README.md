@@ -3,7 +3,7 @@
 The fonts for websites. `m2sans` and `m2code` are cut into small files, and a browser takes only those with the characters of its page.
 
 ```html
-<link rel="stylesheet" href="https://fonts.menimani.jp/m2sans/v0.css">
+<link rel="stylesheet" href="https://fonts.menimani.jp/m2sans/v1.css">
 <style>body { font-family: m2sans, sans-serif; }</style>
 ```
 
@@ -19,7 +19,7 @@ Everything can be run on a computer with Docker and Node, in the folder `web`:
 docker build -t m2web .
 docker run --rm -v "${PWD}:/work" m2web scripts/build.py
 docker run --rm -v "${PWD}:/work" m2web scripts/check.py
-docker run --rm --network none -v "${PWD}:/work" m2web scripts/cut.py m2sans 0.100
+docker run --rm --network none -v "${PWD}:/work" m2web scripts/cut.py m2sans 1.0
 node scripts/check-worker.mjs
 node scripts/serve.mjs
 ```
@@ -36,4 +36,4 @@ The result is `public/`. `check.py` compares every character with the release: s
 
 ## New version of a font
 
-After its release, write the version and the SHA-256 of both zips, which the release page shows, into `fonts.json`, and the version into `site/index.html`. `v0.css` is for every version 0.x; version 1.0, the first for every site, gets a `v1.css`.
+After its release, write the version and the SHA-256 of both zips, which the release page shows, into `fonts.json`, and the version into `site/index.html`. `v1.css` is for every version 1.x and stays for good. `v0.css` is the same file under its earlier name, until no site names it any more (`EARLIER` in `scripts/build.py`).

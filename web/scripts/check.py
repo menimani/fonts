@@ -103,13 +103,17 @@ def check(job):
 
 def main():
     jobs, used = [], Counter()
-    for font, entry in build.fonts().items():
-        sheet = f"v{entry['version'].split('.')[0]}.css"
+    for font in build.fonts():
+        sheet = build.sheet(font)
         with open(os.path.join(build.PUBLIC, font, sheet), encoding="ascii") as file:
             css = file.read()
         faces = FACE.findall(css)
         if len(faces) != css.count("@font-face"):
             raise SystemExit(f"{font}: {sheet} has a rule that this check cannot read")
+        for name in build.EARLIER:
+            with open(os.path.join(build.PUBLIC, font, name), encoding="ascii") as file:
+                if file.read() != css:
+                    raise SystemExit(f"{font}: {name} is not the same as {sheet}")
         with build.release(font, "ttf") as archive:
             for style, weight, slant in cut.STYLES:
                 mine = [(path, ranges) for family, s, w, path, ranges in faces if (family, s, w) == (font, slant, str(weight))]
