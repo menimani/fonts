@@ -17,7 +17,8 @@ h1 + p { margin-top: var(--mil-space-2); }
 .form { max-width: 26.25rem; }
 .fit { container-type: inline-size; }
 .mil .mil-card .fit > * { max-width: none; line-height: 1.43; }
-.headline { font-size: min(var(--mil-text-page), 9cqi); font-weight: 700; }
+.headline { font-size: min(var(--mil-text-page), 9cqi); font-weight: 700; text-spacing-trim: trim-start; }
+.mil .mil-card .demo p + p { margin-top: var(--mil-space-3); }
 </style>
 </head>
 <body class="mil">
@@ -26,11 +27,13 @@ h1 + p { margin-top: var(--mil-space-2); }
 <p>A Japanese font for text and app screens: Regular, <b>Bold</b>, <i>Italic</i> and <b><i>Bold Italic</i></b>.</p>
 <section>
 <h2>Text</h2>
-<div class="demo" lang="ja" translate="no"><div class="fit"><p class="headline">日本語と English が、<br>ひとつの文章になじむ。</p></div>
-<p style="margin-top: var(--mil-space-3)">海辺のホテルは駅から7分です。チェックインは 15:00 から、朝食は 7:30 から、Wi-Fi は全室で使えます。<br>The quick brown fox jumps over the lazy dog. <i>Italic letters lean.</i></p></div>
+<div class="demo" lang="ja" translate="no"><div class="fit"><p class="headline">「海は見えますか。」<br>「はい。」「全室から。」</p></div>
+<p style="margin-top: var(--mil-space-3)">海辺のホテルは駅から７分です。チェックインは 15:00 から、朝食は 7:30 から、Wi-Fi は全室で使えます。「早割」「連泊割」は 25% 引きです。</p>
+<p>窓を開けると、すぐ下に港が見えます。朝は漁から戻った船が並び、夕方は島へ渡る最後のフェリーがゆっくり出ていきます。１階の食堂では、その日に届いた魚を出しています。夜は波の音がよく聞こえるので、早めに休むのがおすすめです。</p>
+<p>The quick brown fox jumps over the lazy dog. <i>Italic letters lean.</i></p></div>
 </section>
 <section>
-<h2>List</h2>
+<h2>Figures line up</h2>
 <div class="demo" inert><div class="mil-card" lang="ja" translate="no"><div class="mil-list"><table><colgroup><col style="width: 7.5rem"><col style="width: 6.5rem"><col><col style="width: 6rem"></colgroup><thead><tr><th>Date</th><th>Category</th><th>Name</th><th class="mil-num">Cost</th></tr></thead><tbody>
 <tr><td data-fold="side">2027-09-11</td><td data-fold="sub"><span class="mil-dot mil-kind-b"></span> Stay</td><td data-fold="main">海辺のホテル</td><td data-fold="value" class="mil-num">¥12,400</td></tr>
 <tr><td data-fold="side">2027-09-13</td><td data-fold="sub"><span class="mil-dot mil-kind-c"></span> Travel</td><td data-fold="main">電車の切符（往復）</td><td data-fold="value" class="mil-num">¥4,580</td></tr>
@@ -41,7 +44,7 @@ h1 + p { margin-top: var(--mil-space-2); }
 </section>
 <section>
 <h2>Form</h2>
-<div class="demo" inert><div class="mil-card form" lang="ja" translate="no"><div class="mil-stack" style="gap: var(--mil-space-3)"><label class="mil-field">Name<input value="夜のコンサート"><small></small></label><label class="mil-field">Location<input value="港のホール 2階"><small></small></label><div class="mil-actions"><button class="mil-btn">Cancel</button><button class="mil-btn mil-btn--commit">Save</button></div></div></div></div>
+<div class="demo" inert><div class="mil-card form" lang="ja" translate="no"><div class="mil-stack" style="gap: var(--mil-space-3)"><label class="mil-field">Name<input value="夜のコンサート"><small></small></label><label class="mil-field">Location<input value="港のホール ２階"><small></small></label><div class="mil-actions"><button class="mil-btn">Cancel</button><button class="mil-btn mil-btn--commit">Save</button></div></div></div></div>
 </section>
 </div>
 </body>
