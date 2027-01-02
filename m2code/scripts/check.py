@@ -154,6 +154,8 @@ def check(style):
     ok("✓ is as large as ✗ and takes one cell", advance(0x2713) == EM // 2 and abs((good.xMax - good.xMin) - (bad.xMax - bad.xMin)) < 30 * K and abs((good.yMax - good.yMin) - (bad.yMax - bad.yMin)) < 50 * K)
     ok("⎿ takes one cell and has the lines of └", advance(CORNER) == EM // 2 and max(abs(corner.xMin - line.xMin), abs(corner.xMax - line.xMax)) <= K, [round(v / K) for v in (corner.xMin, corner.xMax, line.xMin, line.xMax)])
     ok("blocks fill the line and reach into the next cell", abs(box(0x2588).yMax - up) < 3 and abs(box(0x2588).yMin - down) < 3 and all(box(c).xMin < -30 * K and box(c).xMax > 530 * K for c in (0x2580, 0x2584, 0x2588)), [round(v / K) for v in (box(0x2588).xMin, box(0x2588).xMax)])
+    ends = lambda c: {sum(x1 - x0 for x0, x1 in zip(line[::2], line[1::2])) > 0.4 * EM // 2 for line in (crossings(contours_of(font, shapes, cmap[ord(c)]), y) for y in (down + 20 * K, up - 20 * K))}
+    ok("the shades end level with █, above and below", all(ends(c) == {True} for c in "░▒▓"))
     ok("lines reach the next cell and the next line", box(0x253C).xMin <= 0 and box(0x253C).xMax >= EM // 2 and box(0x253C).yMax >= up - 3 and box(0x253C).yMin <= down + 3, [round(v / K) for v in (box(0x253C).yMin, box(0x253C).yMax)])
     ok("no ligatures and no spacing of pairs", "GPOS" not in font and not {"liga", "calt", "clig", "dlig"} & {r.FeatureTag for r in font["GSUB"].table.FeatureList.FeatureRecord})
     ok("marked as monospaced", font["post"].isFixedPitch and font["OS/2"].xAvgCharWidth == EM // 2)

@@ -45,8 +45,10 @@ MIDDLE = 380
 # The middle of the lines in JetBrains Mono, and the height its blocks fill.
 LINES_MIDDLE, BLOCKS = 370, (-300, 1020)
 BOXES, BLOCK_CODES, POWERLINE = range(0x2500, 0x2580), range(0x2580, 0x25A0), range(0xE0B0, 0xE0B4)
-# How far blocks reach into the next cell, so that no gap shows between them. Shades and the thinnest bars stay as they are.
-BLOCK_REACH, BLOCKS_KEPT = 34, "░▒▓▏▕"
+# How far blocks reach into the next cell, so that no gap shows between them. The thinnest bars stay as they are.
+BLOCK_REACH, BLOCKS_KEPT = 34, "▏▕"
+# The dots of the shades: how many stand side by side in a cell, and how many rows of them in a line.
+SHADES, SHADE_DOTS, SHADE_ROWS = "░▒▓", 5, 11
 
 QUOTES = "‘’“”"
 # Terminals give these one cell. JetBrains Mono lacks the corner; it is drawn with the lines of its sister └, as tall as in BIZ UD.
@@ -175,7 +177,23 @@ def half_width(code, base_width):
     return base_width in (None, 500) or kind[0] == "L" and code < 0x2000 or code in BOXES or code in BLOCK_CODES or c in QUOTES + CHECK_MARK
 
 
+def shade(c):
+    """One of ░▒▓: dots, a chessboard, or a net."""
+    wide = 500 / SHADE_DOTS / 2
+    # The first and the last row are half as tall: the shades end level with "█", and two lines of them join without a seam.
+    high = (WINDOWS[0] + WINDOWS[1]) / SHADE_ROWS / 2
+    edges = [-WINDOWS[1], *(-WINDOWS[1] + high * (i + 0.5) for i in range(2 * SHADE_ROWS)), WINDOWS[0]]
+    rows = list(zip(edges, edges[1:]))
+    box = lambda left, low, right, top: [(x * K, y * K, True) for x, y in ((left, low), (left, top), (right, top), (right, low))]
+    dots = lambda rows, first: [box(wide * i, low, wide * (i + 1), top) for low, top in rows for i in range(first, 2 * SHADE_DOTS, 2)]
+    if c == "▓":
+        return [box(-BLOCK_REACH, low, 500 + BLOCK_REACH, top) for low, top in rows[::2]] + dots([(edges[0], edges[-1])], 1)
+    return dots(rows[::2], 1) + (dots(rows[1::2], 0) if c == "▒" else [])
+
+
 def half_shape(code, contours, weight):
+    if chr(code) in SHADES:
+        return shade(chr(code))
     low, high = BLOCKS
     x = lambda v: v * CODE_WIDTH
     if code in BLOCK_CODES or code in POWERLINE:
