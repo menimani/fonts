@@ -3,14 +3,14 @@
 import sys
 import unicodedata
 from concurrent.futures import ProcessPoolExecutor
-from math import atan2, degrees, hypot
+from math import atan2, degrees, hypot, radians, tan
 
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.scaleUpem import scale_upem
 
 sys.path.insert(0, "/work/scripts")
-from build import EM, FAMILY, K, MIDDLE, SANS_SPACE, SANS_STROKE, SLANTED, SLANTED_STROKE, STYLES, WIDE, WIDE_BASE, WIDE_SIZE, WIDE_STROKE, contours_of, crossings, plan_widths, proportional, slanted_stroke, source
+from build import DOTTED, EM, FAMILY, K, MARKS, MIDDLE, SANS_SPACE, SANS_STROKE, SLANTED, SLANTED_STROKE, STYLES, WIDE, WIDE_BASE, WIDE_SIZE, WIDE_STROKE, contours_of, crossings, plan_widths, proportional, slanted_stroke, source, vertical_forms
 from stems import stem
 
 
@@ -147,6 +147,21 @@ def check(style):
     drawn = {ord(c) + 0xFEE0 for c in WIDE}
     moved = [chr(c) for c in base_cmap if c not in new | drawn and (drawing(font, shapes, cmap[c]) != drawing(base, base_shapes, base_cmap[c]) or advance(c) != base["hmtx"][base_cmap[c]][0])]
     ok("the other shapes of BIZ UD are unchanged", not moved, "".join(moved[:30]))
+    plain, marks = TTFont(f"/work/sources/BIZUDPGothic-{weight}.ttf"), set()
+    for c in MARKS:
+        marks |= {base_cmap[ord(c)], *vertical_forms(base, base_cmap[ord(c)])}
+    changed = {n for n in plain.getGlyphOrder() if plain["glyf"][n] != base["glyf"][n] or plain["hmtx"][n][0] != base["hmtx"][n][0]}
+    ok("of BIZ UD only the long vowel marks are redrawn", changed == marks and len(marks) == 4, sorted(changed ^ marks))
+    headless = []
+    for c in MARKS:
+        for name in (cmap[ord(c)], *vertical_forms(font, cmap[ord(c)])):
+            g, down = glyf[name], name != cmap[ord(c)]
+            contours, size = contours_of(font, shapes, name), g.yMax - g.yMin if down else g.xMax - g.xMin
+            # Across the bar near its beginning, in its middle and near its end, measured from the side to which the head points: up, in vertical text left, and right where the mark lies on its side.
+            first, middle, last = ([x if down and c == "ー" else -x for x in crossings(contours, (g.yMax - size * part) if down else (g.xMin + size * part), 0 if down else 1)] for part in (0.03, 0.5, 0.97))
+            if min(first) > min(middle) - 60 * K or middle != last:
+                headless.append(c + (" in vertical text" if down else ""))
+    ok("the long vowel mark begins with a stroke from above, which the kanji 一 does not", not headless and glyf[cmap[0x4E00]] == plain["glyf"][plain.getBestCmap()[0x4E00]], headless)
     turned, base_turned = vertical(font), vertical(base)
     lost = [chr(c) for c in base_cmap if c not in new | drawn and base_cmap[c] in base_turned and (cmap[c] not in turned or drawing(font, shapes, turned[cmap[c]]) != drawing(base, base_shapes, base_turned[base_cmap[c]]))]
     ok("the forms for vertical text are those of BIZ UD", not lost, "".join(lost[:60]))
@@ -196,6 +211,13 @@ def check(style):
     ok("upright strokes are as thick as planned", not thin or italic, thin)
     slanted = {c: round(slanted_stroke(contours_of(font, shapes, cmap[ord(c)]), y)) for c, y in SLANTED.items()}
     ok("slanted strokes are equally thick", italic or all(abs(v - SANS_STROKE[weight] * SLANTED_STROKE) < 8 for v in slanted.values()), slanted)
+    lean, footed = tan(radians(-latin["post"].italicAngle)), []
+    for c in (*map(ord, DOTTED), 0xFF49):
+        # The left edge of the foot and of the stroke above it, as if the letter stood upright.
+        foot, stroke = (crossings(contours_of(font, shapes, cmap[c])[:1], y * K)[0] / K - lean * y * (c < 0xFF00) for y in (40, 300))
+        if foot < stroke - 2:
+            footed.append(chr(c))
+    ok("no i has a foot at the left", not footed, "".join(footed))
     digits = {advance(c) for c in range(48, 58)}
     ok("figures are equally wide", len(digits) == 1, digits)
     for c in (48, 0xFF10):

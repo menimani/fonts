@@ -6,14 +6,15 @@ A monospaced Japanese font for code: Regular, Bold, Italic and Bold Italic. Two 
 
 ## Install
 
-Take `m2code.zip` from the [releases](https://github.com/menimani/fonts/releases), unpack it, select the four `.ttf` files and choose Install. Close the programs that use the font and open them again.
+Take `m2code.zip` from the [releases](https://github.com/menimani/fonts/releases?q=m2code), unpack it, select the four `.ttf` files and choose Install. Close the programs that use the font and open them again.
 
 In VS Code: `"editor.fontFamily": "m2code"`.
 
 ## Design
 
-- Letters, figures and half-width signs are from JetBrains Mono NL (no ligatures), 83.3% wide and 96% high. Upright strokes get back what narrowing takes, and the corners are slightly rounded. Japanese is BIZ UDGothic, unchanged.
+- Letters, figures and half-width signs are from JetBrains Mono NL (no ligatures), 83.3% wide and 96% high. Upright strokes get back what narrowing takes, and the corners are slightly rounded. Japanese is BIZ UDGothic, unchanged except for ー.
 - The zero is an oval, unlike the boxy O, with a slash from side to side.
+- The long vowel mark ー begins with a short stroke from above, so that it differs from the kanji 一.
 - The full-width letters and figures are drawn like the half-width ones, as tall and as thick as in BIZ UDGothic.
 - Line drawing and blocks are half-width and join across lines. So are `✓`, `✗` and `⎿`.
 - In the italics only the letters from JetBrains Mono lean.

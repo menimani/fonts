@@ -2,7 +2,7 @@
 
 JetFlex Sans, the proportional JetBrains Mono, over BIZ UDPGothic. Its letters are as wide as those of Noto Sans JP and as thick
 as the kanji. The full-width letters and figures are drawn like the half-width ones, as tall and as thick as those of BIZ UD, and
-keep their cell. The other shapes of BIZ UD are not changed. In the italics only what comes from JetFlex Sans leans.
+keep their cell. Of the other shapes of BIZ UD only "ー" is changed. In the italics only what comes from JetFlex Sans leans.
 """
 
 import json
@@ -25,7 +25,7 @@ from outlines import bounds
 from soften import soften, tidy
 from stems import stem
 
-FAMILY, VERSION = "m2sans", "0.100"
+FAMILY, VERSION = "m2sans", "0.101"
 EM = 2048
 K = EM / 1000
 ROUNDING = 30 * K
@@ -54,10 +54,15 @@ WIDE_SIZE, WIDE_BASE, WIDE_STROKE = 1.09, -25, {"Regular": 91, "Bold": 130}
 WIDE_SHARE, WIDE_MOST = 0.5, 1.25
 # Letters that are narrow by nature hardly become wider.
 WIDE_NARROW = "1IJfijlrt"
+# These end like the "l": a foot at the left would touch the letter before, as in "li".
+DOTTED = "iìíîïı"
 # The middle of the zero, and how far its slash goes from there: across, up, and how thick it is.
 ZERO_MIDDLE, ZERO_SLASH = 365, {"Regular": (150, 225, 58), "Bold": (150, 215, 70)}
 # The slash is thinner by this much, so that dates and amounts stay calm.
 SANS_SLASH = 0.86
+# The long vowel mark "ー" begins with a short stroke from above, which tells it from the kanji "一": how high it rises and how wide it
+# is, as parts of the thickness of the bar. In Bold it is smaller, as it would stand out there.
+MARKS, MARK_HEAD = "ーｰ", {"Regular": (0.85, 0.95), "Bold": (0.65, 0.8)}
 # Features of BIZ UD that lead to its own Latin letters are left out.
 KEPT_FEATURES = ["ccmp", "vert", "vrt2", "jp78", "jp83", "jp90", "jp04", "trad", "nlck"]
 
@@ -94,13 +99,72 @@ def make_glyph(contours):
 
 
 def source(name):
-    """A source font; the zero of the Latin ones is an oval with a slash instead of a dot."""
+    """A source font; the zero of the Latin ones is an oval with a slash instead of a dot, and their "i" has no foot at the left. The "ー" of BIZ UD has a head."""
     font = TTFont(f"/work/sources/{name}.ttf", recalcTimestamp=False)
     if not name.startswith("BIZ"):
         zero = font.getBestCmap()[48]
         font["glyf"][zero] = make_glyph(slashed(contours_of(font, font.getGlyphSet(), zero), ZERO_SLASH["Bold" if "-Bold" in name else "Regular"], SANS_SLASH, tan(radians(-font["post"].italicAngle))))
         font["glyf"][zero].recalcBounds(font["glyf"])
+        end_like_l(font, tan(radians(-font["post"].italicAngle)))
+    else:
+        head_marks(font, "Bold" if name.endswith("Bold") else "Regular")
     return font
+
+
+def end_like_l(font, slope):
+    """Gives every "i" the body of a short "l", with the room around it that the "l" has. What is above it moves along."""
+    cmap, glyphs, hmtx = font.getBestCmap(), font.getGlyphSet(), font["hmtx"]
+    (tall,), plain = contours_of(font, glyphs, cmap[ord("l")]), hmtx[cmap[ord("i")]][0]
+    top, lower = max(y for _, y, _ in tall), max(y for _, y, _ in contours_of(font, glyphs, cmap[ord("ı")])[0])
+    short = [(x - slope * (top - lower), y - (top - lower), on) if y > top / 2 else (x, y, on) for x, y, on in tall]
+    made = {}
+    for c in DOTTED:
+        body, *above = contours_of(font, glyphs, cmap[ord(c)])
+        advance = hmtx[cmap[ord(c)]][0]
+        # An accent makes the letter wider, by as much at both sides.
+        placed = [(x + (advance - plain) / 2, y, on) for x, y, on in short]
+        moved = crossings([placed], lower / 2)[0] - crossings([body], lower / 2)[0]
+        made[cmap[ord(c)]] = [placed, *([(x + moved, y, on) for x, y, on in contour] for contour in above)], advance + hmtx[cmap[ord("l")]][0] - plain
+    for name, (contours, advance) in made.items():
+        font["glyf"][name] = make_glyph(contours)
+        font["glyf"][name].recalcBounds(font["glyf"])
+        hmtx[name] = advance, font["glyf"][name].xMin
+
+
+def vertical_forms(font, name):
+    """What a glyph becomes in vertical text."""
+    table, found = font["GSUB"].table, set()
+    for record in table.FeatureList.FeatureRecord:
+        if record.FeatureTag in ("vert", "vrt2"):
+            for i in record.Feature.LookupListIndex:
+                found |= {getattr(getattr(sub, "ExtSubTable", sub), "mapping", {}).get(name) for sub in table.LookupList.Lookup[i].SubTable}
+    return found - {None}
+
+
+def head_marks(font, weight):
+    """Gives the long vowel marks of BIZ UD their head. The bar itself and the width stay; in vertical text the head is at the top.
+
+    There it points left in "ー", as "～" is mirrored, too. The half-width kana lie on their side, so in "ｰ" it points right."""
+    glyf, hmtx, vmtx = font["glyf"], font["hmtx"], font["vmtx"]
+    rise, wide = MARK_HEAD[weight]
+    for c in MARKS:
+        name = font.getBestCmap()[ord(c)]
+        for one, down in [(name, False), *((form, True) for form in sorted(vertical_forms(font, name)))]:
+            old = glyf[one]
+            left, bottom, right, top = old.xMin, old.yMin, old.xMax, old.yMax
+            long, thick = (top - bottom, right - left) if down else (right - left, top - bottom)
+            # Along the bar from its beginning, and up from its lower side.
+            shape = [(0, 1 + rise), (wide, 1 + rise), (wide + 0.5, 1), (long / thick, 1), (long / thick, 0), (0.5, 0)]
+            if not down:
+                points = [(left + u * thick, bottom + v * thick, True) for u, v in shape]
+            elif c == "ｰ":
+                points = [(left + v * thick, top - u * thick, True) for u, v in shape]
+            else:
+                points = [(right - v * thick, top - u * thick, True) for u, v in reversed(shape)]
+            glyf[one] = new = make_glyph([points])
+            new.recalcBounds(glyf)
+            hmtx[one] = hmtx[one][0], new.xMin
+            vmtx[one] = vmtx[one][0], vmtx[one][1] + top - new.yMax
 
 
 def oval(a, b, clockwise):

@@ -2,7 +2,7 @@
 
 JetBrains Mono NL over BIZ UDGothic. A half-width character is exactly half as wide as a kanji.
 The full-width letters and figures are drawn like the half-width ones, as tall and as thick as those of BIZ UD.
-The other shapes of BIZ UD are not changed. In the italics only what comes from JetBrains leans.
+Of the other shapes of BIZ UD only "ー" is changed. In the italics only what comes from JetBrains leans.
 """
 
 import os
@@ -25,7 +25,7 @@ from outlines import bounds, swell
 from soften import soften, tidy
 from stems import stem
 
-FAMILY, VERSION = "m2code", "0.100"
+FAMILY, VERSION = "m2code", "0.101"
 EM = 2048
 K = EM / 1000
 ROUNDING = 30 * K
@@ -59,6 +59,9 @@ WIDE_SHARE, WIDE_MOST = 0.5, 1.25
 WIDE_NARROW = "1IJfijlrt"
 # The middle of the zero, and how far its slash goes from there: across, up, and how thick it is.
 ZERO_MIDDLE, ZERO_SLASH = 365, {"Regular": (150, 225, 58), "Bold": (150, 215, 70)}
+# The long vowel mark "ー" begins with a short stroke from above, which tells it from the kanji "一": how high it rises and how wide it
+# is, as parts of the thickness of the bar. In Bold it is smaller, as it would stand out there.
+MARKS, MARK_HEAD = "ーｰ", {"Regular": (0.85, 0.95), "Bold": (0.65, 0.8)}
 # Features of BIZ UD that lead to its own Latin letters are left out.
 KEPT_FEATURES = ["ccmp", "vert", "vrt2", "jp78", "jp83", "jp90", "jp04", "trad", "nlck"]
 
@@ -95,13 +98,51 @@ def make_glyph(contours):
 
 
 def source(name):
-    """A source font; the zero of the Latin ones is an oval with a slash instead of a dot."""
+    """A source font; the zero of the Latin ones is an oval with a slash instead of a dot, and the "ー" of BIZ UD has a head."""
     font = TTFont(f"/work/sources/{name}.ttf", recalcTimestamp=False)
     if not name.startswith("BIZ"):
         zero = font.getBestCmap()[48]
         font["glyf"][zero] = make_glyph(slashed(contours_of(font, font.getGlyphSet(), zero), ZERO_SLASH["Bold" if "-Bold" in name else "Regular"], tan(radians(-font["post"].italicAngle))))
         font["glyf"][zero].recalcBounds(font["glyf"])
+    else:
+        head_marks(font, "Bold" if name.endswith("Bold") else "Regular")
     return font
+
+
+def vertical_forms(font, name):
+    """What a glyph becomes in vertical text."""
+    table, found = font["GSUB"].table, set()
+    for record in table.FeatureList.FeatureRecord:
+        if record.FeatureTag in ("vert", "vrt2"):
+            for i in record.Feature.LookupListIndex:
+                found |= {getattr(getattr(sub, "ExtSubTable", sub), "mapping", {}).get(name) for sub in table.LookupList.Lookup[i].SubTable}
+    return found - {None}
+
+
+def head_marks(font, weight):
+    """Gives the long vowel marks of BIZ UD their head. The bar itself and the width stay; in vertical text the head is at the top.
+
+    There it points left in "ー", as "～" is mirrored, too. The half-width kana lie on their side, so in "ｰ" it points right."""
+    glyf, hmtx, vmtx = font["glyf"], font["hmtx"], font["vmtx"]
+    rise, wide = MARK_HEAD[weight]
+    for c in MARKS:
+        name = font.getBestCmap()[ord(c)]
+        for one, down in [(name, False), *((form, True) for form in sorted(vertical_forms(font, name)))]:
+            old = glyf[one]
+            left, bottom, right, top = old.xMin, old.yMin, old.xMax, old.yMax
+            long, thick = (top - bottom, right - left) if down else (right - left, top - bottom)
+            # Along the bar from its beginning, and up from its lower side.
+            shape = [(0, 1 + rise), (wide, 1 + rise), (wide + 0.5, 1), (long / thick, 1), (long / thick, 0), (0.5, 0)]
+            if not down:
+                points = [(left + u * thick, bottom + v * thick, True) for u, v in shape]
+            elif c == "ｰ":
+                points = [(left + v * thick, top - u * thick, True) for u, v in shape]
+            else:
+                points = [(right - v * thick, top - u * thick, True) for u, v in reversed(shape)]
+            glyf[one] = new = make_glyph([points])
+            new.recalcBounds(glyf)
+            hmtx[one] = hmtx[one][0], new.xMin
+            vmtx[one] = vmtx[one][0], vmtx[one][1] + top - new.yMax
 
 
 def oval(a, b, clockwise):

@@ -6,14 +6,16 @@ A proportional Japanese font for everyday text and screens: Regular, Bold, Itali
 
 ## Install
 
-Take `m2sans.zip` from the [releases](https://github.com/menimani/fonts/releases), unpack it, select the four `.ttf` files and choose Install. Close the programs that use the font and open them again.
+Take `m2sans.zip` from the [releases](https://github.com/menimani/fonts/releases?q=m2sans), unpack it, select the four `.ttf` files and choose Install. Close the programs that use the font and open them again.
 
 ## Design
 
-- Letters, figures and signs are from JetFlex Sans, the proportional JetBrains Mono. Japanese is BIZ UDPGothic, unchanged.
+- Letters, figures and signs are from JetFlex Sans, the proportional JetBrains Mono. Japanese is BIZ UDPGothic, unchanged except for ー.
 - Each letter takes the width of the same letter in Noto Sans JP, if its shape allows that. `design/widths.json` holds those widths, written by `scripts/measure-widths.py`; no shape comes from Noto.
 - The strokes are as thick as those of the kanji. They come from going between the Regular and Bold of JetFlex Sans, so the joints stay clean; slanted strokes, uneven in the source, are made equal. The corners are slightly rounded.
 - The zero is an oval, unlike the boxy O, with a slash from side to side. All figures are equally wide.
+- The i ends like the l. In JetFlex Sans it has a foot at the left, which nearly touches the letter before, as in "li".
+- The long vowel mark ー begins with a short stroke from above, so that it differs from the kanji 一.
 - The full-width letters and figures are drawn like the half-width ones, as tall and as thick as in BIZ UDGothic.
 - In the italics only the letters from JetFlex Sans lean.
 - Kanji that BIZ UDPGothic lacks are left to the next font of the system.
