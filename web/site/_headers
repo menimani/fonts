@@ -1,0 +1,5 @@
+# The list of the files of a font. A new version reaches every site within a day.
+/*.css
+  Cache-Control: public, max-age=86400
+/*
+  X-Content-Type-Options: nosniff

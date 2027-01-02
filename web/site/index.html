@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>menimani fonts</title>
+<meta name="description" content="日本語フォント m2sans と m2code の見本と使い方">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/mil.css">
+<link rel="stylesheet" href="m2sans/v0.css">
+<link rel="stylesheet" href="m2code/v0.css">
+<style>
+/* This page shows the fonts, so its text is in m2sans. Everything else is Mil, https://design.menimani.jp/mil/ */
+.mil:lang(ja) { font-family: m2sans, sans-serif; }
+main { max-width: var(--mil-page-width); margin: 0 auto; padding: var(--mil-space-5); }
+.code { font-family: m2code, monospace; }
+.large { font-size: clamp(1.625rem, 5vw, 2.875rem); line-height: 1.45; }
+.sample { font-size: clamp(.875rem, 2.2vw, 1.125rem); line-height: 1.35; overflow-x: auto; }
+.use { padding: 12px 14px; border-radius: var(--mil-radius-field); background: var(--mil-page-base-background); font-size: .875rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 40rem) { main { padding: var(--mil-space-4); } }
+.part { padding-top: var(--mil-space-4); border-top: 1px solid var(--mil-card-base-line); }
+h3 { font-size: var(--mil-text-body); }
+</style>
+</head>
+<body class="mil">
+<div class="mil-screen">
+<header class="mil-bar"><strong translate="no">menimani fonts</strong></header>
+<main class="mil-stack" style="gap: var(--mil-space-5)">
+
+<div class="mil-card"><p>日本語フォント m2sans と m2code の見本と使い方です。Web用の配信は、今は menimani.jp のサイトだけで使えます。ほかのサイトやパソコンでは、ダウンロードして使ってください。</p></div>
+
+<section>
+<h2 class="mil-title" translate="no">m2sans</h2>
+<div class="mil-card mil-stack" style="gap: var(--mil-space-4)">
+<p>文章とアプリの画面のためのフォントです。</p>
+<p class="large"><b>日本語と English が、<br>ひとつの文章になじむ。</b></p>
+<p>海辺のホテルは駅から7分です。チェックインは 15:00 から、朝食は 7:30 から、Wi-Fi は全室で使えます。Regular、<b>Bold</b>、<i>Italic</i>、<b><i>Bold Italic</i></b> があります。</p>
+<div class="part mil-stack">
+<h3>サイトで使う</h3>
+<pre class="use code" translate="no">&lt;link rel="stylesheet" href="https://fonts.menimani.jp/m2sans/v0.css"&gt;
+
+body { font-family: m2sans, sans-serif; }</pre>
+<p><a href="https://github.com/menimani/fonts/releases/download/m2sans-v0.100/m2sans.zip">m2sans 0.100 をダウンロード</a></p>
+</div>
+</div>
+</section>
+
+<section>
+<h2 class="mil-title" translate="no">m2code</h2>
+<div class="mil-card mil-stack" style="gap: var(--mil-space-4)">
+<p>コードのための等幅フォントです。半角2字と全角1字が同じ幅です。</p>
+<pre class="sample code" translate="no"><i>// 日付と金額で予定を絞り込む</i>
+<b>const</b> found = plans.filter((p) =&gt; p.date &gt;= from &amp;&amp; p.cost &lt;= 10000);
+<b>if</b> (found.length === 0) <b>return</b> "条件に合う予定はありません";
+
+┌────────────┬────────────────────┬──────────┐
+│ 2027-09-11 │ 海辺のホテル       │   12,400 │
+│ 2027-09-13 │ Evening concert    │    9,800 │
+└────────────┴────────────────────┴──────────┘</pre>
+<div class="part mil-stack">
+<h3>サイトで使う</h3>
+<pre class="use code" translate="no">&lt;link rel="stylesheet" href="https://fonts.menimani.jp/m2code/v0.css"&gt;
+
+pre, code { font-family: m2code, monospace; }</pre>
+<p><a href="https://github.com/menimani/fonts/releases/download/m2code-v0.100/m2code.zip">m2code 0.100 をダウンロード</a></p>
+</div>
+</div>
+</section>
+
+<div class="mil-card"><p>どちらも SIL Open Font License 1.1 で使えます。<a href="m2sans/OFL.txt">m2sansのライセンス</a>、<a href="m2code/OFL.txt">m2codeのライセンス</a>、<a href="https://github.com/menimani/fonts">GitHubのリポジトリ</a></p></div>
+</main>
+</div>
+</body>
+</html>

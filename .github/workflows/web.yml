@@ -1,0 +1,42 @@
+# Builds and checks the files of fonts.menimani.jp. Cloudflare publishes them, not this workflow.
+name: web
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["web/**", ".github/workflows/web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare the tools
+        run: docker build -t m2web .
+
+      - name: Build
+        run: docker run --rm -v "$PWD:/work" m2web scripts/build.py
+
+      - name: Check the fonts
+        run: docker run --rm --network none -v "$PWD:/work" m2web scripts/check.py
+
+      - name: Check who may use them
+        run: node scripts/check-worker.mjs

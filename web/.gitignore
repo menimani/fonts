@@ -1,0 +1,5 @@
+# What the build writes, and the releases it starts from
+/public/
+/cache/
+/.wrangler/
+__pycache__/

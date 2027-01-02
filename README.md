@@ -13,3 +13,5 @@ Fonts made by menimani. Each folder is complete: its own sources, build, checks,
 Built fonts are not in the repository. They are attached to the [releases](https://github.com/menimani/fonts/releases).
 
 A new font gets a folder next to these and a workflow of its own in `.github/workflows/`.
+
+[`web/`](web/) cuts the released fonts for fonts.menimani.jp, which hands them to websites. For now only the sites of menimani.jp may use them.
