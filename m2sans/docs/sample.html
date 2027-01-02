@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>m2sans</title>
@@ -10,53 +10,39 @@
 @font-face { font-family: m2sans-page; font-weight: 400; font-style: italic; src: url(../build/m2sans-Italic.ttf); }
 @font-face { font-family: m2sans-page; font-weight: 700; font-style: italic; src: url(../build/m2sans-BoldItalic.ttf); }
 /* The font shown here instead of the one of Mil; everything else is Mil, https://design.menimani.jp/mil/ */
-.mil:lang(ja) { font-family: m2sans-page; }
-body.mil { box-sizing: border-box; width: 1000px; padding: 32px 20px; }
-body.mil p { max-width: 45rem; text-wrap: pretty; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.two > section, .mil-split > section { display: flex; flex-direction: column; gap: 0; min-width: 0; }
-.mil-card { flex: 1; }
-h1 { font-size: var(--mil-text-page); line-height: 1.5; }
-pre { font-family: inherit; }
-.large { font-size: 46px; line-height: 66px; }
-.words { font-size: 48px; line-height: 68px; }
-.styles { display: grid; grid-template-columns: 1fr 1fr; font-size: 28px; line-height: 68px; }
+body.mil { box-sizing: border-box; width: 960px; padding: 20px; font-family: m2sans-page; }
+h1 + p { margin-top: var(--mil-space-2); }
+.demo, .use, .sheet { border-radius: var(--mil-radius-card); background: var(--mil-page-base-background); }
+.demo { padding: var(--mil-space-4); }
+.form { max-width: 26.25rem; }
+.fit { container-type: inline-size; }
+.mil .mil-card .fit > * { max-width: none; line-height: 1.43; }
+.headline { font-size: min(var(--mil-text-page), 9cqi); font-weight: 700; }
 </style>
 </head>
 <body class="mil">
-<div class="mil-stack" style="gap: var(--mil-space-5)">
-<header><h1>m2sans</h1><p>文章とアプリの画面のためのフォントです。Regular、<b>Bold</b>、<i>Italic</i>、<b><i>Bold Italic</i></b> があります。</p></header>
+<div class="mil-card mil-reading">
+<h1>m2sans</h1>
+<p>A Japanese font for text and app screens: Regular, <b>Bold</b>, <i>Italic</i> and <b><i>Bold Italic</i></b>.</p>
 <section>
-<h2 class="mil-title">文章</h2>
-<div class="mil-card"><p class="large"><b>日本語と English が、<br>ひとつの文章になじむ。</b></p>
-<p style="margin-top: 12px">海辺のホテルは駅から7分です。チェックインは 15:00 から、朝食は 7:30 から、Wi-Fi は全室で使えます。<br>The quick brown fox jumps over the lazy dog. <i>Italic letters lean,</i> 日本語はまっすぐ。</p></div>
-</section>
-<div class="mil-split">
-<section>
-<h2 class="mil-title">予定の一覧</h2>
-<div class="mil-card"><div class="mil-list"><table><colgroup><col style="width: 7.5rem"><col style="width: 6.5rem"><col><col style="width: 6rem"></colgroup><thead><tr><th>日付</th><th>分類</th><th>名前</th><th class="mil-num">金額</th></tr></thead><tbody>
-<tr><td>2027-09-11</td><td><span class="mil-dot mil-kind-b"></span> 宿泊</td><td>海辺のホテル</td><td class="mil-num">¥12,400</td></tr>
-<tr><td>2027-09-13</td><td><span class="mil-dot mil-kind-c"></span> 移動</td><td>電車の切符（往復）</td><td class="mil-num">¥4,580</td></tr>
-<tr aria-selected="true"><td>2027-09-13</td><td><span class="mil-dot mil-kind-a"></span> 催し</td><td>Evening concert</td><td class="mil-num">¥9,800</td></tr>
-<tr><td>2027-09-14</td><td><span class="mil-dot mil-kind-c"></span> 移動</td><td>Ferry to the island</td><td class="mil-num">¥1,110</td></tr>
-<tr><td>2027-09-18</td><td><span class="mil-dot mil-kind-d"></span> お知らせ</td><td>写真の受け取り</td><td class="mil-num">¥880</td></tr>
-</tbody></table></div></div>
+<h2>Text</h2>
+<div class="demo" lang="ja" translate="no"><div class="fit"><p class="headline">日本語と English が、<br>ひとつの文章になじむ。</p></div>
+<p style="margin-top: var(--mil-space-3)">海辺のホテルは駅から7分です。チェックインは 15:00 から、朝食は 7:30 から、Wi-Fi は全室で使えます。<br>The quick brown fox jumps over the lazy dog. <i>Italic letters lean.</i></p></div>
 </section>
 <section>
-<h2 class="mil-title">予定の編集</h2>
-<div class="mil-card"><div class="mil-stack" style="gap: var(--mil-space-3)"><label class="mil-field">名前<input value="Evening concert"></label><label class="mil-field">場所<input value="港のホール 2階"></label><div class="mil-actions"><button class="mil-btn">取り消す</button><button class="mil-btn mil-btn--commit">保存する</button></div></div></div>
+<h2>List</h2>
+<div class="demo" inert><div class="mil-card" lang="ja" translate="no"><div class="mil-list"><table><colgroup><col style="width: 7.5rem"><col style="width: 6.5rem"><col><col style="width: 6rem"></colgroup><thead><tr><th>Date</th><th>Category</th><th>Name</th><th class="mil-num">Cost</th></tr></thead><tbody>
+<tr><td data-fold="side">2027-09-11</td><td data-fold="sub"><span class="mil-dot mil-kind-b"></span> Stay</td><td data-fold="main">海辺のホテル</td><td data-fold="value" class="mil-num">¥12,400</td></tr>
+<tr><td data-fold="side">2027-09-13</td><td data-fold="sub"><span class="mil-dot mil-kind-c"></span> Travel</td><td data-fold="main">電車の切符（往復）</td><td data-fold="value" class="mil-num">¥4,580</td></tr>
+<tr aria-selected="true"><td data-fold="side">2027-09-13</td><td data-fold="sub"><span class="mil-dot mil-kind-a"></span> Event</td><td data-fold="main">夜のコンサート</td><td data-fold="value" class="mil-num">¥9,800</td></tr>
+<tr><td data-fold="side">2027-09-14</td><td data-fold="sub"><span class="mil-dot mil-kind-c"></span> Travel</td><td data-fold="main">島へ渡るフェリー</td><td data-fold="value" class="mil-num">¥1,110</td></tr>
+<tr><td data-fold="side">2027-09-18</td><td data-fold="sub"><span class="mil-dot mil-kind-d"></span> Notice</td><td data-fold="main">写真の受け取り</td><td data-fold="value" class="mil-num">¥880</td></tr>
+</tbody></table></div></div></div>
 </section>
-</div>
-<div class="two">
 <section>
-<h2 class="mil-title">似た字の見分け</h2>
-<div class="mil-card"><div class="words">0Oo 1lI| 5S 8B 2Z<br>シツ ソン ぱば ぬね</div></div>
+<h2>Form</h2>
+<div class="demo" inert><div class="mil-card form" lang="ja" translate="no"><div class="mil-stack" style="gap: var(--mil-space-3)"><label class="mil-field">Name<input value="夜のコンサート"><small></small></label><label class="mil-field">Location<input value="港のホール 2階"><small></small></label><div class="mil-actions"><button class="mil-btn">Cancel</button><button class="mil-btn mil-btn--commit">Save</button></div></div></div></div>
 </section>
-<section>
-<h2 class="mil-title">4つのスタイル</h2>
-<div class="mil-card"><div class="styles"><span>Regular 標準</span><b>Bold 太字</b><i>Italic 斜体</i><b><i>Bold Italic</i></b></div></div>
-</section>
-</div>
 </div>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>m2code</title>
@@ -10,69 +10,72 @@
 @font-face { font-family: m2code-page; font-weight: 400; font-style: italic; src: url(../build/m2code-Italic.ttf); }
 @font-face { font-family: m2code-page; font-weight: 700; font-style: italic; src: url(../build/m2code-BoldItalic.ttf); }
 /* The font shown here instead of the one of Mil; everything else is Mil, https://design.menimani.jp/mil/ */
-.mil:lang(ja) { font-family: m2code-page; }
-body.mil { box-sizing: border-box; width: 1000px; padding: 32px 20px; }
-body.mil p { max-width: 45rem; text-wrap: pretty; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.two > section, .mil-split > section { display: flex; flex-direction: column; gap: 0; min-width: 0; }
-.mil-card { flex: 1; }
-h1 { font-size: var(--mil-text-page); line-height: 1.5; }
-pre { font-family: inherit; }
-/* The colors of code on the pages of Mil */
-.tag { color: #6B4E8E; } .name { color: #7A4B26; } .value { color: #17696A; }
-.code { font-size: 20px; line-height: 32px; }
-.large { font-size: 43px; line-height: 62px; }
-.cells { width: 431px; background: repeating-linear-gradient(90deg, var(--mil-control) 0 1px, transparent 1px 43px); }
-.screen { font-size: 17px; line-height: 24px; }
+body.mil { box-sizing: border-box; width: 960px; padding: 20px; font-family: m2code-page; }
+h1 + p { margin-top: var(--mil-space-2); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--least), 100%), 1fr)); gap: 0 var(--mil-space-3); }
+.two > section { grid-template-rows: auto 1fr; }
+.demo, .use, .sheet { border-radius: var(--mil-radius-card); background: var(--mil-page-base-background); }
+.demo { padding: var(--mil-space-4); }
+.fit { container-type: inline-size; }
+.mil .mil-card .fit > * { max-width: none; line-height: 1.43; }
+.cells { width: calc(10em + 1px); font-size: min(var(--mil-text-page), 9.9cqi); background: repeating-linear-gradient(90deg, var(--mil-control) 0 1px, transparent 1px 1em); }
+.signs { font-size: min(var(--mil-text-page), 9.3cqi); }
+pre { font-family: inherit; font-size: var(--mil-text-body); white-space: pre; overflow: auto hidden; }
+.code { line-height: 1.6; }
+.screen { line-height: 1.375; }
+.code-tag { color: #6B4E8E; }
+.code-name { color: #7A4B26; }
+.code-value { color: #17696A; }
 </style>
 </head>
 <body class="mil">
-<div class="mil-stack" style="gap: var(--mil-space-5)">
-<header><h1>m2code</h1><p>コードを書くための等幅フォントです。Regular、<b>Bold</b>、<i>Italic</i>、<b><i>Bold Italic</i></b> があります。</p></header>
+<div class="mil-card mil-reading">
+<h1>m2code</h1>
+<p>A monospaced Japanese font for code: Regular, <b>Bold</b>, <i>Italic</i> and <b><i>Bold Italic</i></b>.</p>
 <section>
-<h2 class="mil-title">コード</h2>
-<div class="mil-card"><pre class="code"><i>// Find plans 日付と金額で予定を絞り込む</i>
-<b class="tag">export function</b> <span class="name">findPlans</span>(plans: Plan[], from: string, limit = <span class="value">10000</span>) {
-  <b class="tag">const</b> found = plans.<span class="name">filter</span>((p) =&gt; p.date &gt;= from &amp;&amp; p.cost &lt;= limit);
-  <b class="tag">if</b> (found.length === <span class="value">0</span>) {
-    <b class="tag">return</b> { text: <span class="value">"条件に合う予定はありません"</span>, total: <span class="value">0</span> };
+<h2>Code</h2>
+<div class="demo"><pre class="code" lang="ja" translate="no"><i>// Find plans by date and cost</i>
+<b class="code-tag">export function</b> <span class="code-name">findPlans</span>(plans: Plan[], from: string, limit = <span class="code-value">10000</span>) {
+  <b class="code-tag">const</b> found = plans.<span class="code-name">filter</span>((p) =&gt; p.date &gt;= from &amp;&amp; p.cost &lt;= limit);
+  <b class="code-tag">if</b> (found.length === <span class="code-value">0</span>) {
+    <b class="code-tag">return</b> { text: <span class="code-value">"条件に合う予定はありません"</span>, total: <span class="code-value">0</span> };
   }
-  <b class="tag">const</b> total = found.<span class="name">reduce</span>((sum, p) =&gt; sum + p.cost, <span class="value">0</span>);
-  <b class="tag">return</b> { text: <span class="value">`${found.length} 件の予定`</span>, total };
+  <b class="code-tag">const</b> total = found.<span class="code-name">reduce</span>((sum, p) =&gt; sum + p.cost, <span class="code-value">0</span>);
+  <b class="code-tag">return</b> { text: <span class="code-value">`${found.length} 件の予定`</span>, total };
 }</pre></div>
 </section>
-<div class="two">
+<div class="two" style="--least: 20rem">
 <section>
-<h2 class="mil-title">半角2字と全角1字が同じ幅</h2>
-<div class="mil-card"><pre class="large cells">全角と半角で幅が揃う
-const a = [1, 2, 3];</pre></div>
+<h2>Half-width and full-width</h2>
+<div class="demo"><div class="fit"><pre class="cells" lang="ja" translate="no">全角と半角で幅が揃う
+const a = [1, 2, 3];</pre></div></div>
 </section>
 <section>
-<h2 class="mil-title">似た字の見分け</h2>
-<div class="mil-card"><pre class="large">0O 1lI| ij 5S 8B ;:.
-{} [] () &lt;&gt; "' ` ~-_</pre></div>
+<h2>Similar characters</h2>
+<div class="demo"><div class="fit"><pre class="signs" translate="no">0O 1lI| ij 5S 8B ;:.
+{} [] () &lt;&gt; "' ` ~-_</pre></div></div>
 </section>
 </div>
-<div class="two">
+<div class="two" style="--least: 25.5rem">
 <section>
-<h2 class="mil-title">罫線と表</h2>
-<div class="mil-card"><pre class="screen">┌────────────┬────────────────────────┬──────────┐
-│ 日付       │ 名前                   │     金額 │
-├────────────┼────────────────────────┼──────────┤
-│ 2027-09-11 │ 海辺のホテル           │   12,400 │
-│ 2027-09-13 │ Evening concert        │    9,800 │
-│ 2027-09-18 │ 電車の切符（往復）     │    4,580 │
-└────────────┴────────────────────────┴──────────┘</pre></div>
+<h2>Lines and a table</h2>
+<div class="demo"><pre class="screen" lang="ja" translate="no">┌────────────┬────────────────────┬────────┐
+│ Date       │ Name               │   Cost │
+├────────────┼────────────────────┼────────┤
+│ 2027-09-11 │ 海辺のホテル       │ 12,400 │
+│ 2027-09-13 │ 夜のコンサート     │  9,800 │
+│ 2027-09-18 │ 電車の切符（往復） │  4,580 │
+└────────────┴────────────────────┴────────┘</pre></div>
 </section>
 <section>
-<h2 class="mil-title">ターミナル</h2>
-<div class="mil-card"><pre class="screen">fonts/m2code
-├── scripts/      ビルドと検査のスクリプト
+<h2>Terminal</h2>
+<div class="demo"><pre class="screen" lang="ja" translate="no">fonts/m2code
+├── scripts/      build and check
 │   ├── build.py
 │   └── check.py
-├── sources/      元のフォント 6 個
+├── sources/      6 source fonts
 └── README.md
-██████████████████████████████▓▓▓▓▒▒▒▒░░░░░░ 72%</pre></div>
+████████████████████████████▓▓▓▒▒▒░░░░░ 72%</pre></div>
 </section>
 </div>
 </div>
