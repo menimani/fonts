@@ -42,7 +42,7 @@ docker run --rm --network none -v "${PWD}:/work" m2code scripts/check.py
 ## Release
 
 1. Raise `VERSION` in `scripts/build.py` and merge that.
-2. Push a tag with the same number, such as `m2code-v0.100`. The workflow builds and checks the font and attaches `m2code.zip` to a release.
+2. Push a tag with the same number, such as `m2code-v1.0`. The workflow builds and checks the font and attaches `m2code.zip` to a release.
 
 ## Licence
 

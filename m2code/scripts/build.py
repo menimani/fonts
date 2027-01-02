@@ -25,7 +25,7 @@ from outlines import bounds, swell
 from soften import soften, tidy
 from stems import stem
 
-FAMILY, VERSION = "m2code", "0.101"
+FAMILY, VERSION = "m2code", "1.0"
 EM = 2048
 K = EM / 1000
 ROUNDING = 30 * K
